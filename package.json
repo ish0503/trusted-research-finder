@@ -5,8 +5,8 @@
   "type": "module",
   "description": "신뢰할 수 있는 학술 출처를 한 번에 검색하는 통합 검색기",
   "scripts": {
-    "dev": "wrangler pages dev",
-    "deploy": "wrangler pages deploy",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
     "test": "node --test test/*.test.js"
   },
   "devDependencies": {

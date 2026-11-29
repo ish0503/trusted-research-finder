@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert";
 import fs from "node:fs";
 import path from "node:path";
-import { kci, dbpia, nanet, crossref, openalex } from "../lib/sources.js";
+import { kci, dbpia, nanet, crossref, openalex, semanticscholar, doaj, arxiv } from "../lib/sources.js";
 import { searchAll } from "../lib/search.js";
 const __dirname = path.dirname(new URL(import.meta.url).pathname);
 
@@ -59,6 +59,29 @@ test("searchAll: 키 없는 출처는 not_configured, 실패한 출처는 error,
   };
   const r = await searchAll("청년", { env: { KCI_API_KEY: "k", DBPIA_API_KEY: "d" }, fetchImpl: fakeFetch });
   const st = Object.fromEntries(r.sources.map((s) => [s.id, s.state]));
-  assert.deepEqual(st, { kci: "ok", dbpia: "error", nanet: "not_configured", crossref: "ok", openalex: "error" });
+  assert.deepEqual(st, { kci: "ok", dbpia: "error", nanet: "link", riss: "link", crossref: "ok", openalex: "error", semanticscholar: "error", doaj: "error", arxiv: "error" });
+  const nanetStatus = r.sources.find((s) => s.id === "nanet");
+  assert.match(nanetStatus.searchUrl, /^https:\/\/dl\.nanet\.go\.kr\/.*%EC%B2%AD%EB%85%84/);
+  assert.match(r.sources.find((s) => s.id === "riss").searchUrl, /^https:\/\/www\.riss\.kr\//);
   assert.deepEqual(r.results.map((x) => x.title), ["청년 주거 정책의 효과 분석", "only crossref"]);
+});
+
+test("Semantic Scholar·DOAJ·arXiv 응답을 정규화한다", () => {
+  const [s2] = semanticscholar.parse({ data: [{ paperId: "p1", title: "S2 paper", authors: [{ name: "Kim" }], year: 2022, venue: "ACL", abstract: "abs", url: "https://www.semanticscholar.org/paper/p1", externalIds: { DOI: "10.3/c" } }] });
+  assert.deepEqual([s2.title, s2.year, s2.doi, s2.authors[0]], ["S2 paper", 2022, "10.3/c", "Kim"]);
+  assert.deepEqual(semanticscholar.headers({ SEMANTIC_SCHOLAR_API_KEY: "k" }), { "x-api-key": "k" });
+  assert.deepEqual(semanticscholar.headers({}), {});
+
+  const [d] = doaj.parse({ results: [{ id: "abc", bibjson: { title: "DOAJ paper", year: "2020", author: [{ name: "Lee" }], journal: { title: "Open J", publisher: "Pub" }, abstract: "<p>Open</p>", identifier: [{ type: "doi", id: "10.4/d" }], link: [{ type: "fulltext", url: "https://openj.org/1" }] } }] });
+  assert.deepEqual([d.title, d.year, d.venue, d.abstract, d.url, d.doi], ["DOAJ paper", 2020, "Open J · Pub", "Open", "https://openj.org/1", "10.4/d"]);
+
+  const [a] = arxiv.parse(fx("arxiv.xml"));
+  assert.equal(a.title, "Housing Markets and Young Adults");
+  assert.deepEqual(a.authors, ["Jane Doe", "John Roe"]);
+  assert.equal(a.year, 2021);
+  assert.equal(a.abstract, "We study housing & youth.");
+  assert.equal(a.url, "https://arxiv.org/abs/2101.00001v1");
+  assert.equal(a.doi, "10.5555/arxiv.1");
+  assert.equal(a.venue, "J. Urban Econ. 12 (2021)");
+  assert.match(arxiv.buildUrl("youth housing"), /search_query=all%3Ayouth\+AND\+all%3Ahousing/);
 });
