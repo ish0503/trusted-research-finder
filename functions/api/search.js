@@ -10,6 +10,7 @@ function json(body, status, env, extra = {}) {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
+      "X-Content-Type-Options": "nosniff",
       "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*",
       ...extra,
     },
@@ -18,8 +19,9 @@ function json(body, status, env, extra = {}) {
 
 export async function onRequestGet({ request, env, waitUntil }) {
   const url = new URL(request.url);
-  const q = (url.searchParams.get("q") || "").trim().slice(0, 200);
-  if (!q) return json({ error: "검색어(q)가 필요합니다." }, 400, env);
+  const q = (url.searchParams.get("q") || "").trim();
+  if (!q) return json({ error: "검색어를 입력해 주세요." }, 400, env);
+  if (q.length > 200) return json({ error: "검색어는 200자 이내로 입력해 주세요." }, 400, env);
 
   // 같은 검색어는 5분 동안 Cloudflare 캐시에서 바로 돌려줘 기관 API 호출 한도를 아낍니다.
   const cache = typeof caches !== "undefined" ? caches.default : null;
@@ -39,4 +41,12 @@ export function onRequestOptions({ env }) {
     status: 204,
     headers: { "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*", "Access-Control-Allow-Methods": "GET, OPTIONS" },
   });
+}
+
+// 메서드별 처리. GET/OPTIONS 외의 요청은 거절합니다.
+export function onRequest(context) {
+  const m = context.request.method;
+  if (m === "GET") return onRequestGet(context);
+  if (m === "OPTIONS") return onRequestOptions(context);
+  return json({ error: "GET 요청만 허용됩니다." }, 405, context.env);
 }

@@ -39,7 +39,7 @@ functions/api/sources.js  Cloudflare Pages Function: GET /api/sources (키 설�
 ## Cloudflare에 배포하기 (Pages + Functions)
 
 1. Cloudflare 대시보드 → **Workers & Pages → Create → Pages → Connect to Git** 에서 이 저장소를 연결합니다.
-2. 빌드 설정: Framework preset `None`, Build command 비움, Build output directory `public`.
+2. 빌드 설정: Framework preset `None`, Build command 비움, Build output directory `public`. (이미 `/` 로 만들어 둔 프로젝트라면 **Settings → Build** 에서 `public` 으로 바꿔 주세요.)
 3. **Settings → Variables and Secrets** 에 `KCI_API_KEY`, `DBPIA_API_KEY`, `NANET_API_KEY` 를 **Secret** 으로 추가하고 다시 배포합니다.
 4. 배포 주소(예: `https://trusted-research-finder.pages.dev`)에 접속하면 화면과 `/api/search` 가 같은 주소에서 동작합니다.
 
@@ -48,6 +48,13 @@ CLI로 배포하려면 `npm install` 후 `npx wrangler login`, `npm run deploy` 
 ### 화면을 다른 곳에 두는 경우
 화면 파일은 `public/` 폴더로 옮겼습니다(Cloudflare가 `node_modules` 등을 함께 공개하지 않도록). 화면을 GitHub Pages 등 다른 곳에서 띄운다면 `public/index.html` 의 `<meta name="rf-api-base" content="">` 에 Cloudflare 주소를 적고, Cloudflare 환경변수 `ALLOWED_ORIGIN` 에 그 화면 주소(예: `https://ish0503.github.io`)를 넣으세요.
 API 주소가 없거나 연결되지 않으면 화면은 인증키가 필요 없는 Crossref·OpenAlex만 브라우저에서 직접 검색합니다.
+
+### 무료 플랜 참고
+Cloudflare Workers Free는 일일 요청량과 CPU 시간 등의 제한이 있고, Pages Functions 호출도 Workers 요청 한도에 포함됩니다. 개인 연구·포트폴리오 규모에는 충분하지만 무제한은 아니므로 배포 시 공식 문서를 확인하세요. 같은 검색어 5분 캐시가 외부 API 호출과 함수 사용량을 줄여 줍니다.
+
+- https://developers.cloudflare.com/pages/get-started/git-integration/
+- https://developers.cloudflare.com/pages/functions/get-started/
+- https://developers.cloudflare.com/workers/platform/limits/
 
 ## 로컬 개발
 

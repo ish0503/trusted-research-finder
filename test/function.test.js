@@ -19,3 +19,11 @@ test("/api/search: 키 없는 기관은 not_configured, 공개 DB는 결과를 �
   assert.equal(data.results.length, 1);
   assert.deepEqual(data.sources.map((s) => s.state), ["not_configured", "not_configured", "not_configured", "ok", "ok"]);
 });
+
+test("/api/search: 200자 초과 검색어는 400, GET 외 요청은 405", async () => {
+  const long = "가".repeat(201);
+  const res = await onRequestGet({ request: new Request("https://x.dev/api/search?q=" + long), env: {}, waitUntil() {} });
+  assert.equal(res.status, 400);
+  const { onRequest } = await import("../functions/api/search.js");
+  assert.equal(onRequest({ request: new Request("https://x.dev/api/search", { method: "POST" }), env: {} }).status, 405);
+});
