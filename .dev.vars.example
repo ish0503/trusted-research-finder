@@ -5,3 +5,7 @@ DBPIA_API_KEY=
 NANET_API_KEY=
 # 선택: Semantic Scholar 무료 키 (없어도 동작, 있으면 한도가 넉넉해짐)
 SEMANTIC_SCHOLAR_API_KEY=
+# 선택: 연락처 이메일. Crossref·OpenAlex 요청에 붙이면 더 넉넉한 한도(polite pool)를 씁니다.
+CONTACT_EMAIL=
+# 선택: OpenAlex 무료 키 (openalex.org 에서 발급). 있으면 429 오류가 크게 줄어듭니다.
+OPENALEX_API_KEY=

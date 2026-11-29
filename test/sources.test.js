@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { kci, dbpia, nanet, crossref, openalex, semanticscholar, doaj, arxiv } from "../lib/sources.js";
 import { searchAll } from "../lib/search.js";
+import * as open from "../public/normalize.js";
 const __dirname = path.dirname(new URL(import.meta.url).pathname);
 
 const fx = (f) => fs.readFileSync(path.join(__dirname, "fixtures", f), "utf8");
@@ -84,4 +85,57 @@ test("Semantic Scholar·DOAJ·arXiv 응답을 정규화한다", () => {
   assert.equal(a.doi, "10.5555/arxiv.1");
   assert.equal(a.venue, "J. Urban Econ. 12 (2021)");
   assert.match(arxiv.buildUrl("youth housing"), /search_query=all%3Ayouth\+AND\+all%3Ahousing/);
+});
+
+test("429는 한 번 다시 시도하고, 그래도 막히면 code 429 와 친절한 문구로 표시한다", async () => {
+  let calls = 0;
+  const fakeFetch = async (url) => {
+    if (url.includes("openalex")) { calls++; return new Response("", { status: 429, headers: { "Retry-After": "0" } }); }
+    if (url.includes("semanticscholar")) {
+      calls++;
+      return calls < 3 ? new Response("", { status: 429 }) : new Response(JSON.stringify({ data: [{ paperId: "p", title: "Retried" }] }));
+    }
+    if (url.includes("arxiv")) return new Response("<feed></feed>");
+    return new Response(JSON.stringify({ message: { items: [] }, results: [] }));
+  };
+  const r = await searchAll("q", { env: {}, fetchImpl: fakeFetch, only: ["openalex", "semanticscholar"] });
+  const oa = r.sources.find((s) => s.id === "openalex");
+  assert.deepEqual([oa.state, oa.code, oa.message], ["error", 429, "요청이 많아 잠시 제한됨"]);
+  assert.equal(r.sources.find((s) => s.id === "semanticscholar").state, "ok");
+  assert.deepEqual(r.results.map((x) => x.title), ["Retried"]);
+});
+
+test("CONTACT_EMAIL·OPENALEX_API_KEY 가 있으면 요청 주소에 붙는다", () => {
+  assert.match(openalex.buildUrl("x", undefined, { CONTACT_EMAIL: "a@b.c", OPENALEX_API_KEY: "K" }), /mailto=a%40b\.c.*api_key=K/);
+  assert.match(crossref.buildUrl("x", undefined, { CONTACT_EMAIL: "a@b.c" }), /mailto=a%40b\.c/);
+  assert.doesNotMatch(openalex.buildUrl("x", undefined, {}), /mailto|api_key/);
+  assert.ok(open.BROWSER_SOURCES.semanticscholar.url("x").startsWith("https://api.semanticscholar.org/"));
+});
+
+test("Crossref·OpenAlex 결과의 원문이 DBpia·KCI면 그 사이트로 분류한다", () => {
+  const [c] = crossref.parse({ message: { items: [{ DOI: "10.1/k", title: ["K"], resource: { primary: { URL: "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE1" } }, "is-referenced-by-count": 7 }] } });
+  assert.deepEqual([c.source, c.site, c.citations], ["crossref", "dbpia", 7]);
+  assert.match(c.url, /dbpia/);
+  const [o] = openalex.parse({ results: [{ id: "W", display_name: "O", primary_location: { landing_page_url: "https://doi.org/10.2/x" }, locations: [{ landing_page_url: "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART1" }], cited_by_count: 3 }] });
+  assert.deepEqual([o.site, o.citations], ["kci", 3]);
+  assert.equal(open.platformOf("https://example.com/dbpia.co.kr"), "");
+});
+
+test("DOI가 없어도 제목·연도가 같으면 중복으로 본다", async () => {
+  const { dedupe } = await import("../lib/search.js");
+  const mk = (source, title, year, doi = "") => open.item({ id: source, source, title, year, doi, authors: ["a"] });
+  const out = dedupe([mk("kci", "청년 주거 정책의 효과", 2021), mk("crossref", "청년 주거 정책의 효과.", 2021, "10.1/z"), mk("openalex", "청년 주거 정책의 효과", 2020)]);
+  assert.deepEqual(out.map((x) => x.source), ["kci", "openalex"]);
+});
+
+test("신뢰도: 출처 종류·DOI·피인용으로 등급과 근거를 만든다", () => {
+  const kciPaper = open.reliability(open.item({ source: "kci", title: "t", doi: "10.1/a", citations: 25, authors: ["a"] }));
+  assert.equal(kciPaper.grade, "high");
+  assert.deepEqual(kciPaper.reasons, ["KCI 등재(후보) 학술지 논문", "DOI 등록", "피인용 25회"]);
+  const preprint = open.reliability(open.item({ source: "arxiv", title: "t", venue: "arXiv 프리프린트", authors: ["a"] }));
+  assert.equal(preprint.grade, "low");
+  assert.equal(preprint.reasons[0], "동료 심사 전 프리프린트");
+  const journal = open.reliability(open.item({ source: "crossref", title: "t", venue: "J", doi: "10.1/b", authors: ["a"] }));
+  assert.equal(journal.grade, "mid");
+  assert.ok(open.EXTRA_SITES.every((s) => open.siteSearchUrl(s.id, "청년").startsWith("https://")));
 });

@@ -29,6 +29,32 @@
 | 국회도서관 | `NANET_API_KEY` | data.go.kr "국회도서관_자료검색 서비스" 활용신청 (보통 바로 승인) |
 | RISS | 공개 API 없음 | 항상 검색 링크로 안내 |
 
+**항상 "바로 검색" 버튼으로 안내하는 정부·공공 사이트**: KoreaScience·ScienceON(KISTI), 국립중앙도서관, NTIS 국가R&D, PRISM 정책연구, KOSIS 국가통계, 국가법령정보센터.
+
+Crossref·OpenAlex로 찾은 논문이라도 원문 페이지가 DBpia·KCI·국회도서관·RISS 등이면 그 사이트를 출처로 표시하고("Crossref에서 찾음"을 함께 표기), 출처 필터에도 그 사이트로 들어갑니다. 같은 논문은 DOI 또는 제목·발행연도로 한 번만 보여줍니다.
+
+## 신뢰도 표시
+결과마다 신뢰도(높음/보통/낮음)와 근거를 함께 보여주고, "신뢰도순"으로 정렬할 수 있습니다. 점수(0~100)는 다음을 더해 계산합니다(`public/normalize.js` 의 `reliability`).
+
+| 근거 | 점수 |
+| --- | --- |
+| KCI 등재(후보) 학술지 | 40 |
+| DOAJ 검증 오픈액세스 학술지 | 35 |
+| 국내 학술 DB(DBpia·KoreaScience·ScienceON 등)·국회도서관 | 30 |
+| 그 밖의 학술지·학회 발표 자료 | 25 |
+| arXiv 프리프린트 (학술지 게재 정보가 있으면 20) | 5 |
+| DOI 등록 | +15 |
+| 피인용 1회↑ / 5회↑ / 20회↑ / 100회↑ | +5 / +10 / +18 / +25 |
+| 저자 정보 없음 | −10 |
+
+60점 이상 "높음", 35점 이상 "보통", 그 아래는 "낮음"입니다. 논문의 품질을 보증하는 값이 아니라, 어떤 경로로 검증된 자료인지 보여주는 참고 지표입니다.
+
+## 요청 한도(HTTP 429) 대응
+Cloudflare 서버는 여러 사용자와 같은 IP를 쓰기 때문에 OpenAlex·Semantic Scholar가 요청 한도로 막을 수 있습니다.
+- 서버는 429·503을 받으면 잠깐 기다렸다 한 번 다시 시도합니다.
+- 그래도 막힌 Crossref·OpenAlex·Semantic Scholar는 화면이 사용자의 브라우저에서 직접 다시 조회해 결과를 채웁니다.
+- 선택 환경변수: `CONTACT_EMAIL`(Crossref·OpenAlex의 넉넉한 polite pool), `OPENALEX_API_KEY`, `SEMANTIC_SCHOLAR_API_KEY`(둘 다 무료 발급).
+
 링크로 안내하는 사이트의 검색 주소는 `public/normalize.js` 의 `SITE_SEARCH` 에 모여 있어, 주소가 바뀌면 그곳만 고치면 됩니다.
 
 ## 구조
