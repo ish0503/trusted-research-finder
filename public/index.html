@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b25">
+<!-- 검색 API(Cloudflare)를 이 페이지와 다른 주소에 두었다면 content 에 그 주소를 적으세요. 예: https://research-finder.pages.dev -->
+<meta name="rf-api-base" content="">
+<title>리서치 파인더 | 학술자료 통합검색</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172923;background:#f5f7f4}*{box-sizing:border-box}body{margin:0}
+.wrap{max-width:1000px;margin:auto;padding:26px 20px 60px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:46px}
+.brand{font-weight:850;letter-spacing:-.05em;font-size:19px}.brand span{color:#16805d}.tag{font-size:12px;color:#426357;background:#e4eee8;padding:8px 12px;border-radius:99px}
+.hero{text-align:center;max-width:760px;margin:auto}.eyebrow{font-size:12px;color:#16805d;font-weight:800;letter-spacing:.14em}
+.hero h1{font-size:clamp(30px,6vw,50px);line-height:1.15;letter-spacing:-.055em;margin:15px 0}.hero p{color:#68776f;line-height:1.7;margin:0}
+.search{display:flex;gap:8px;background:white;padding:8px;border:1px solid #dce5df;border-radius:15px;box-shadow:0 12px 36px #183b2a0d;margin:24px 0 10px}
+input[type=search]{flex:1;min-width:0;border:0;outline:0;padding:12px;font:inherit;font-size:16px}
+button,select{font:inherit}.search button{border:0;border-radius:10px;background:#176b50;color:white;font-weight:700;padding:0 22px;cursor:pointer}
+.search button:disabled{opacity:.55;cursor:wait}
+.recent{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:24px}.recent button{border:1px solid #dce5df;background:white;color:#50665a;border-radius:99px;padding:4px 10px;font-size:12px;cursor:pointer}
+.status{margin:22px 0 0;background:#eaf2ec;border-radius:12px;padding:12px 16px;color:#50665a;font-size:12px;line-height:1.7;text-align:left}
+.status ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}.st-ok{color:#176b50;font-weight:700}.st-off{color:#8a6d1f}.st-err{color:#a23b2a}
+.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:34px 0 12px}.toolbar h2{font-size:18px;margin:0}
+.count{font-size:12px;color:#718078}.controls{display:flex;gap:10px;align-items:center;font-size:13px;color:#50665a;flex-wrap:wrap}
+select{border:1px solid #dce5df;border-radius:8px;padding:6px 8px;background:white;color:#172923}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.chip{border:1px solid #d3dfd7;background:white;color:#344b40;border-radius:99px;padding:6px 12px;font-size:12px;cursor:pointer}
+.chip[aria-pressed=true]{background:#176b50;border-color:#176b50;color:white}.chip:disabled{opacity:.45;cursor:default}.chip b{font-weight:700;margin-left:4px}
+.results{display:grid;gap:12px}.result{background:white;border:1px solid #e1e8e3;border-radius:14px;padding:18px}
+.result h3{font-size:16px;line-height:1.5;margin:0 0 8px;letter-spacing:-.02em}.result h3 a{color:#193b2c;text-decoration:none}.result h3 a:hover{color:#16805d;text-decoration:underline}
+.meta{font-size:12px;color:#718078;line-height:1.8}.source{display:inline-block;font-size:11px;font-weight:750;border-radius:6px;padding:4px 8px;margin:0 0 9px}
+.s-kci{color:#7a3e00;background:#fbeedd}.s-dbpia{color:#1f4f99;background:#e3ecfa}.s-nanet{color:#6b2b7a;background:#f3e4f6}.s-crossref{color:#176b50;background:#e8f2ec}.s-openalex{color:#5b5b12;background:#f1f1d9}
+.abstract{font-size:13px;color:#53635a;line-height:1.65;margin:10px 0 0}.abstract summary{cursor:pointer;list-style:none}.abstract summary::-webkit-details-marker{display:none}.abstract .more{color:#176b50;font-size:12px;font-weight:700;white-space:nowrap}details[open].abstract .pv{display:none}details[open].abstract .more::after{content:" 접기"}details[open].abstract .more{font-size:0}details[open].abstract .more::after{font-size:12px}
+.empty{background:white;border:1px dashed #cbd8cf;border-radius:14px;padding:28px;text-align:center;color:#748078;font-size:13px;line-height:1.7}
+.footer{margin-top:38px;border-top:1px solid #e0e7e1;padding-top:16px;color:#849088;font-size:11px;line-height:1.7}
+@media(max-width:560px){.wrap{padding:20px 15px}.search button{padding:0 14px}header{margin-bottom:30px}}
+</style></head><body><main class="wrap"><header><div class="brand">RESEARCH<span>.</span>FINDER</div><div class="tag">학술자료 통합검색</div></header>
+<section class="hero"><div class="eyebrow">TRUSTED KNOWLEDGE, ONE SEARCH</div><h1>믿을 수 있는 자료를<br>한 번에 모아 보세요.</h1>
+<p>주제를 입력하면 KCI·DBpia·국회도서관과 해외 학술 DB를 동시에 조회해<br>제목·저자·발행연도·초록과 출처를 한 목록으로 보여줍니다.</p>
+<form class="search" id="form"><input id="q" type="search" placeholder="예: 청년 주거 정책의 효과" required aria-label="검색어"><button id="submit">통합 검색</button></form>
+<div class="recent" id="recent" aria-label="최근 검색어"></div>
+<div class="status" id="status">검색하면 출처별 연결 상태가 여기에 표시됩니다.</div></section>
+<section><div class="toolbar"><div><h2>검색 결과</h2><span class="count" id="count">검색어를 입력해 주세요</span></div>
+<div class="controls"><label>정렬 <select id="sort"><option value="relevance">관련도순</option><option value="newest">최신순</option><option value="oldest">오래된순</option><option value="source">출처별</option><option value="title">제목순</option></select></label>
+<label><input type="checkbox" id="absOnly"> 초록 있는 자료만</label></div></div>
+<div class="chips" id="chips" role="group" aria-label="출처 필터"></div>
+<div class="results" id="results"><div class="empty">검색하면 자료 목록이 이곳에 표시됩니다.<br>제목을 누르면 해당 자료의 원문 페이지로 이동합니다.</div></div></section>
+<footer class="footer">서지정보는 각 출처(KCI, DBpia, 국회도서관, Crossref, OpenAlex)가 제공한 기록을 그대로 보여줍니다. 출처에 따라 초록·저자·발행연도가 빠져 있거나 원 출판사 기록과 다를 수 있으니, 인용 전에 원문 페이지에서 확인하세요. 국내 기관 검색은 검색 서버와 각 기관 인증키가 있어야 동작합니다.<br>최근 검색어는 이 브라우저에만 저장됩니다.</footer></main>
+<script type="module">
+import * as RFNormalize from "./normalize.js";
+const $ = id => document.getElementById(id);
+const SOURCES = [
+  { id: "kci", name: "KCI", full: "KCI 한국학술지인용색인", needsServer: true },
+  { id: "dbpia", name: "DBpia", full: "DBpia", needsServer: true },
+  { id: "nanet", name: "국회도서관", full: "국회도서관", needsServer: true },
+  { id: "crossref", name: "Crossref", full: "Crossref" },
+  { id: "openalex", name: "OpenAlex", full: "OpenAlex" },
+];
+const ORDER = Object.fromEntries(SOURCES.map((s, i) => [s.id, i]));
+const NAME = Object.fromEntries(SOURCES.map(s => [s.id, s.name]));
+const API_BASE = (new URLSearchParams(location.search).get("api") || document.querySelector('meta[name="rf-api-base"]').content || "").replace(/\/$/, "");
+const state = { items: [], statuses: [], filter: "all", sort: "relevance", absOnly: false };
+
+function esc(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : ""; }
+
+// 검색 서버(/api/search)가 있으면 그걸 쓰고, 없으면(예: GitHub Pages) 인증키 없는 공개 DB만 브라우저에서 직접 조회합니다.
+async function viaServer(q) {
+  if (location.protocol === "file:" && !API_BASE) throw new Error("no server");
+  const res = await fetch(API_BASE + "/api/search?q=" + encodeURIComponent(q), { headers: { Accept: "application/json" } });
+  if (!res.ok || !(res.headers.get("content-type") || "").includes("json")) throw new Error("no server");
+  return res.json();
+}
+async function viaBrowser(q) {
+  const N = RFNormalize;
+  const jobs = [
+    { id: "crossref", url: N.crossrefUrl(q, 20), parse: N.parseCrossref },
+    { id: "openalex", url: N.openalexUrl(q, 20), parse: N.parseOpenAlex },
+  ];
+  const done = await Promise.all(jobs.map(async j => {
+    try {
+      const r = await fetch(j.url, { headers: { Accept: "application/json" } });
+      if (!r.ok) throw new Error("응답 오류 (HTTP " + r.status + ")");
+      const items = j.parse(await r.json()).filter(x => x.title);
+      return { status: { id: j.id, state: "ok", count: items.length }, items };
+    } catch (e) { return { status: { id: j.id, state: "error", count: 0, message: e.message }, items: [] }; }
+  }));
+  const seen = new Set();
+  const results = done.flatMap(d => d.items).filter(x => !x.doi || (!seen.has(x.doi.toLowerCase()) && seen.add(x.doi.toLowerCase())));
+  const offline = SOURCES.filter(s => s.needsServer).map(s => ({ id: s.id, state: "no_server", count: 0, message: "검색 서버 실행 시 사용" }));
+  return { query: q, results, sources: [...offline, ...done.map(d => d.status)] };
+}
+
+function sorted(items) {
+  const a = [...items];
+  const yr = (x, d) => x.year ?? d;
+  if (state.sort === "newest") return a.sort((x, y) => yr(y, -1) - yr(x, -1) || x.rank - y.rank);
+  if (state.sort === "oldest") return a.sort((x, y) => yr(x, 1e4) - yr(y, 1e4) || x.rank - y.rank);
+  if (state.sort === "source") return a.sort((x, y) => ORDER[x.source] - ORDER[y.source] || x.rank - y.rank);
+  if (state.sort === "title") return a.sort((x, y) => x.title.localeCompare(y.title, "ko"));
+  // 관련도순: 각 출처가 매긴 순위를 유지하면서 출처를 번갈아 섞어 한 곳에 치우치지 않게 합니다.
+  return a.sort((x, y) => x.rank - y.rank || ORDER[x.source] - ORDER[y.source]);
+}
+
+function renderStatus() {
+  const label = { ok: s => `<span class="st-ok">✓ ${s.count}건</span>`, not_configured: () => '<span class="st-off">인증키 필요</span>', no_server: () => '<span class="st-off">검색 서버 필요</span>', error: s => `<span class="st-err" title="${esc(s.message)}">오류: ${esc(s.message)}</span>` };
+  $("status").innerHTML = "출처별 조회 결과<ul>" + state.statuses.map(s => `<li>${esc(NAME[s.id] || s.id)} ${(label[s.state] || label.error)(s)}</li>`).join("") + "</ul>";
+}
+
+function renderChips() {
+  const counts = {};
+  for (const x of state.items) counts[x.source] = (counts[x.source] || 0) + 1;
+  const chip = (id, name, n) => `<button type="button" class="chip" data-f="${id}" aria-pressed="${state.filter === id}" ${n ? "" : "disabled"}>${esc(name)}<b>${n}</b></button>`;
+  $("chips").innerHTML = chip("all", "전체", state.items.length) + SOURCES.map(s => chip(s.id, s.name, counts[s.id] || 0)).join("");
+}
+
+function authorText(list) {
+  if (!list.length) return "저자 정보 없음";
+  return list.slice(0, 5).join(", ") + (list.length > 5 ? ` 외 ${list.length - 5}명` : "");
+}
+
+function card(x) {
+  const url = safeUrl(x.url);
+  const title = url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a>` : esc(x.title);
+  const abs = x.abstract || "";
+  const absHtml = !abs ? "" : abs.length <= 300 ? `<p class="abstract">${esc(abs)}</p>`
+    : `<details class="abstract"><summary><span class="pv">${esc(abs.slice(0, 300))}… </span><span class="more">초록 전체 보기</span></summary>${esc(abs)}</details>`;
+  return `<article class="result"><span class="source s-${esc(x.source)}">출처: ${esc(NAME[x.source] || x.source)}</span><h3>${title}</h3>
+<div class="meta">저자: ${esc(authorText(x.authors))}<br>발행연도: ${esc(x.year ?? "미상")}${x.venue ? " · " + esc(x.venue) : ""}${x.doi ? "<br>DOI: " + esc(x.doi) : ""}</div>${absHtml}</article>`;
+}
+
+function render() {
+  renderChips();
+  let list = state.items.filter(x => (state.filter === "all" || x.source === state.filter) && (!state.absOnly || x.abstract));
+  list = sorted(list);
+  $("count").textContent = `${list.length}건 표시` + (list.length !== state.items.length ? ` (전체 ${state.items.length}건)` : "");
+  $("results").innerHTML = list.length ? list.map(card).join("") : '<div class="empty">조건에 맞는 자료가 없습니다. 필터를 바꾸거나 다른 검색어로 시도해 주세요.</div>';
+}
+
+function loadRecent() { try { return JSON.parse(localStorage.getItem("rf_recent") || "[]"); } catch { return []; } }
+function saveRecent(q) { try { localStorage.setItem("rf_recent", JSON.stringify([q, ...loadRecent().filter(x => x !== q)].slice(0, 8))); } catch {} }
+function renderRecent() { $("recent").innerHTML = loadRecent().map(q => `<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join(""); }
+
+async function search(q) {
+  $("submit").disabled = true; $("submit").textContent = "검색 중…";
+  $("count").textContent = "여러 출처에서 자료를 모으고 있습니다";
+  $("results").innerHTML = '<div class="empty">KCI·DBpia·국회도서관·해외 학술 DB를 동시에 조회하고 있습니다…</div>';
+  try {
+    let data;
+    try { data = await viaServer(q); } catch { data = await viaBrowser(q); }
+    state.items = data.results || []; state.statuses = data.sources || []; state.filter = "all";
+    renderStatus(); render(); saveRecent(q); renderRecent();
+  } catch (e) {
+    $("count").textContent = "검색 실패";
+    $("results").innerHTML = `<div class="empty">${esc(e.message || "검색 중 오류가 발생했습니다.")}<br>잠시 후 다시 시도해 주세요.</div>`;
+  } finally { $("submit").disabled = false; $("submit").textContent = "통합 검색"; }
+}
+
+$("form").addEventListener("submit", e => { e.preventDefault(); const q = $("q").value.trim(); if (q) search(q); });
+$("chips").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) { state.filter = b.dataset.f; render(); } });
+$("sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
+$("absOnly").addEventListener("change", e => { state.absOnly = e.target.checked; render(); });
+$("recent").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) { $("q").value = b.dataset.q; search(b.dataset.q); } });
+renderRecent();
+</script></body></html>
