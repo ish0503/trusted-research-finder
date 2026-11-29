@@ -9,3 +9,10 @@ SEMANTIC_SCHOLAR_API_KEY=
 CONTACT_EMAIL=
 # 선택: OpenAlex 무료 키 (openalex.org 에서 발급). 있으면 429 오류가 크게 줄어듭니다.
 OPENALEX_API_KEY=
+# 선택: 국립중앙도서관, NTIS, KOSIS, 국가법령정보센터(OC), 네이버 뉴스 검색
+NLK_API_KEY=
+NTIS_API_KEY=
+KOSIS_API_KEY=
+LAW_OC=
+NAVER_CLIENT_ID=
+NAVER_CLIENT_SECRET=

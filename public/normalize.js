@@ -12,6 +12,9 @@ const PLATFORMS = [
   ["nanet", /(^|\.)nanet\.go\.kr$/i],
   ["riss", /(^|\.)riss\.kr$/i],
   ["scienceon", /(^|\.)scienceon\.kisti\.re\.kr$/i],
+  ["koreascience", /(^|\.)koreascience\.(or\.)?kr$/i],
+  ["accesson", /(^|\.)accesson\.kr$/i],
+  ["nkis", /(^|\.)nkis\.re\.kr$/i],
   ["kiss", /(^|\.)kiss\.kstudy\.com$/i],
 ];
 
@@ -156,10 +159,12 @@ export const SITE_SEARCH = {
   dbpia: (q) => "https://www.dbpia.co.kr/search/topSearch?searchOption=all&query=" + enc(q),
   nanet: (q) => "https://dl.nanet.go.kr/search/searchInnerList.do?searchType=INNER_SEARCH&queryText=" + enc(q),
   riss: (q) => "https://www.riss.kr/search/Search.do?isDetailSearch=N&searchGubun=true&viewYn=OP&query=" + enc(q),
-  koreascience: (q) => "https://www.koreascience.kr/search.page?keywords=" + enc(q),
+  koreascience: (q) => "https://koreascience.kr/search.page?keywords=" + enc(q),
   scienceon: (q) => "https://scienceon.kisti.re.kr/srch/selectPORSrchTotal.do?searchKeyword=" + enc(q),
   nlk: (q) => "https://www.nl.go.kr/NL/contents/search.do?kwd=" + enc(q),
   ntis: (q) => "https://www.ntis.go.kr/ThSearchTotalList.do?searchWord=" + enc(q),
+  naver: (q) => "https://search.naver.com/search.naver?where=news&query=" + enc(q),
+  nkis: (q) => "https://www.nkis.re.kr/total.do?query=" + enc(q),
   prism: (q) => "https://www.prism.go.kr/homepage/entire/retrieveEntireList.do?query=" + enc(q),
   kosis: (q) => "https://kosis.kr/search/search.do?query=" + enc(q),
   law: (q) => "https://www.law.go.kr/LSW/lsSc.do?query=" + enc(q),
@@ -169,16 +174,31 @@ export function siteSearchUrl(id, q) {
   return SITE_SEARCH[id] ? SITE_SEARCH[id](q) : "";
 }
 
-// 결과 위 "사이트에서 직접 검색" 상자에 항상 보여줄 정부·공공기관 사이트(공개 검색 API가 없거나 키가 필요한 곳).
+// 결과 위 "사이트에서 직접 검색" 상자에 항상 보여줄 사이트(키로 쓸 수 있는 검색 API가 없는 곳).
 export const EXTRA_SITES = [
-  { id: "koreascience", name: "KoreaScience (KISTI)", group: "학술 논문" },
   { id: "scienceon", name: "ScienceON (KISTI)", group: "학술 논문" },
-  { id: "nlk", name: "국립중앙도서관", group: "도서관" },
-  { id: "ntis", name: "NTIS 국가R&D", group: "정부 연구·통계·법령" },
+  { id: "nkis", name: "NKIS 국책연구기관 보고서", group: "정부 연구·통계·법령" },
   { id: "prism", name: "PRISM 정책연구", group: "정부 연구·통계·법령" },
-  { id: "kosis", name: "KOSIS 국가통계", group: "정부 연구·통계·법령" },
-  { id: "law", name: "국가법령정보센터", group: "정부 연구·통계·법령" },
 ];
+
+// ── 뉴스 기사 ─────────────────────────────────────────
+// 기사는 아래 주요 언론사·정부 보도자료만 보여줍니다(도메인 → 이름).
+export const TRUSTED_PRESS = {
+  "korea.kr": "정책브리핑(정부 보도자료)",
+  "yna.co.kr": "연합뉴스", "newsis.com": "뉴시스", "news1.kr": "뉴스1",
+  "kbs.co.kr": "KBS", "imbc.com": "MBC", "sbs.co.kr": "SBS", "ytn.co.kr": "YTN", "jtbc.co.kr": "JTBC",
+  "chosun.com": "조선일보", "joongang.co.kr": "중앙일보", "donga.com": "동아일보", "hani.co.kr": "한겨레",
+  "khan.co.kr": "경향신문", "hankookilbo.com": "한국일보", "seoul.co.kr": "서울신문", "kmib.co.kr": "국민일보",
+  "segye.com": "세계일보", "munhwa.com": "문화일보", "hankyung.com": "한국경제", "mk.co.kr": "매일경제",
+  "sedaily.com": "서울경제", "mt.co.kr": "머니투데이", "edaily.co.kr": "이데일리", "fnnews.com": "파이낸셜뉴스",
+};
+
+export function pressOf(url) {
+  let host = "";
+  try { host = new URL(url).hostname.toLowerCase(); } catch { return ""; }
+  const key = Object.keys(TRUSTED_PRESS).find((d) => host === d || host.endsWith("." + d));
+  return key ? TRUSTED_PRESS[key] : "";
+}
 
 // ── 신뢰도 ───────────────────────────────────────────
 // 결과마다 "왜 믿을 만한지"를 근거와 함께 점수로 보여줍니다. 절대적인 품질 판정이 아니라,
@@ -190,8 +210,14 @@ const SITE_BASE = {
   koreascience: [30, "KISTI KoreaScience 수록"],
   scienceon: [30, "KISTI ScienceON 수록"],
   kiss: [30, "국내 학술 DB(KISS) 수록"],
+  accesson: [30, "KISTI AccessON 오픈액세스 수록"],
+  nkis: [40, "국책연구기관 보고서(NKIS)"],
   riss: [25, "RISS 수록"],
   nanet: [30, "국회도서관 소장 자료"],
+  nlk: [30, "국립중앙도서관 소장 자료"],
+  law: [65, "국가법령정보센터 공식 법령"],
+  kosis: [60, "국가통계포털(KOSIS) 공식 통계"],
+  ntis: [35, "국가R&D 과제 정보(NTIS)"],
 };
 
 export function reliability(x) {
@@ -203,6 +229,11 @@ export function reliability(x) {
     const published = x.doi || (x.venue && x.venue !== "arXiv 프리프린트");
     score += published ? 20 : 5;
     reasons.push(published ? "프리프린트(학술지 게재 정보 있음)" : "동료 심사 전 프리프린트");
+  } else if (site === "news") {
+    // 기사는 동료 심사를 거치지 않으므로 논문과 따로, 낮게 매깁니다. 정부 보도자료는 공식 자료로 봅니다.
+    const gov = /정책브리핑/.test(x.venue);
+    score += gov ? 60 : 40;
+    reasons.push(gov ? "정부 공식 보도자료" : "주요 언론사 기사", "동료 심사 없음");
   } else if (SITE_BASE[site]) {
     score += SITE_BASE[site][0];
     reasons.push(SITE_BASE[site][1]);
@@ -217,7 +248,8 @@ export function reliability(x) {
   const c = x.citations;
   if (c >= 100) score += 25; else if (c >= 20) score += 18; else if (c >= 5) score += 10; else if (c >= 1) score += 5;
   if (c >= 1) reasons.push(`피인용 ${c.toLocaleString("ko-KR")}회`);
-  if (!x.authors?.length) { score -= 10; reasons.push("저자 정보 없음"); }
+  // 뉴스와 스크래핑한 KoreaScience 결과는 저자를 받지 않으므로 감점하지 않습니다.
+  if (!x.authors?.length && site !== "news" && x.source !== "koreascience") { score -= 10; reasons.push("저자 정보 없음"); }
   score = Math.max(0, Math.min(100, score));
   const grade = score >= 60 ? "high" : score >= 35 ? "mid" : "low";
   return { score, grade, label: { high: "높음", mid: "보통", low: "낮음" }[grade], reasons };
