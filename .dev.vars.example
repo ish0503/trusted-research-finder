@@ -1,0 +1,5 @@
+# 로컬 개발용(npm run dev). 이 파일을 .dev.vars 로 복사하고 인증키를 넣으세요. .dev.vars 는 저장소에 올리지 마세요.
+# 키를 비워 두면 해당 출처는 "인증키 필요"로 표시되고 나머지 출처만 검색합니다.
+KCI_API_KEY=
+DBPIA_API_KEY=
+NANET_API_KEY=
