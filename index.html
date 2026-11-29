@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b25"><meta name="description" content="학술 논문과 공공기관 자료를 신뢰할 수 있는 출처에서 한 번에 찾아보세요.">
+<title>리서치 파인더 | 신뢰할 수 있는 자료 검색</title>
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172923;background:#f5f7f4;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}.wrap{max-width:1050px;margin:auto;padding:28px 22px 64px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:60px}.brand{font-weight:800;letter-spacing:-.04em;font-size:19px}.brand span{color:#16805d}
+.pill{font-size:12px;color:#426357;background:#e4eee8;padding:8px 12px;border-radius:99px}
+.hero{max-width:760px;margin:0 auto 42px;text-align:center}.eyebrow{font-size:12px;font-weight:750;letter-spacing:.13em;color:#16805d}.hero h1{font-size:clamp(32px,6vw,54px);line-height:1.13;letter-spacing:-.055em;margin:16px 0}.hero p{color:#64756d;line-height:1.7;margin:0 auto 26px}
+.search{display:flex;gap:9px;background:white;padding:8px;border:1px solid #dce5df;border-radius:16px;box-shadow:0 12px 36px #183b2a0d}
+input{flex:1;min-width:0;border:0;outline:0;padding:13px 14px;font:inherit;font-size:16px}button{border:0;border-radius:11px;background:#176b50;color:white;font:inherit;font-weight:700;padding:0 23px;cursor:pointer}button:hover{background:#10543e}
+.hint{font-size:12px;color:#84918b;margin-top:12px}.section-head{display:flex;align-items:end;justify-content:space-between;margin:42px 0 16px}.section-head h2{font-size:18px;margin:0;letter-spacing:-.03em}.section-head p{font-size:12px;color:#78867f;margin:0}
+.sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}.source{background:#fff;border:1px solid #e1e8e3;border-radius:14px;padding:17px;min-height:126px}.source strong{display:block;font-size:15px;margin-bottom:7px}.source p{font-size:12px;color:#748078;line-height:1.5;margin:0 0 12px}.source a{font-size:12px;color:#176b50;font-weight:700;text-decoration:none}.source a:hover{text-decoration:underline}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{background:#fff;border:1px solid #e1e8e3;border-radius:14px;padding:18px;min-height:125px}.panel h3{font-size:14px;margin:0 0 12px}.chips{display:flex;flex-wrap:wrap;gap:7px}.chip{font-size:12px;border:1px solid #dce5df;background:#f8faf8;border-radius:99px;padding:7px 10px;cursor:pointer;color:#3f554a}.chip:hover{border-color:#7da995}.empty{font-size:12px;color:#89958e}
+.note{margin-top:26px;background:#edf3ee;border-radius:14px;padding:16px 18px;color:#53665c;font-size:12px;line-height:1.7}.note strong{color:#2e4b3c}
+footer{margin-top:42px;padding-top:18px;border-top:1px solid #e0e7e1;color:#8a958e;font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:600px){.wrap{padding:20px 16px 48px}header{margin-bottom:42px}.hero p{font-size:14px}.search{padding:6px}.search button{padding:0 15px}.tools{grid-template-columns:1fr}.section-head p{display:none}}
+</style>
+</head>
+<body><main class="wrap">
+<header><div class="brand">RESEARCH<span>.</span>FINDER</div><div class="pill">학술 · 공공 자료 통합 검색</div></header>
+<section class="hero"><div class="eyebrow">TRUSTED KNOWLEDGE, ONE SEARCH</div><h1>믿을 수 있는 자료를<br>한곳에서 찾아보세요.</h1><p>검색어 하나로 국내 주요 학술 데이터베이스와 공공기관 자료를 빠르게 탐색합니다.<br>각 사이트의 원문과 서지정보는 원 출처에서 확인할 수 있습니다.</p>
+<form class="search" id="searchForm"><input id="query" type="search" placeholder="예: 청년 주거 정책의 효과" aria-label="검색어" required><button type="submit">자료 검색 ↗</button></form><div class="hint">검색어를 입력하면 선택한 자료 출처별 검색 페이지가 열립니다.</div></section>
+<div class="section-head"><h2>검색할 자료 출처</h2><p>검색 결과는 각 기관 사이트에서 확인됩니다.</p></div>
+<section class="sources" id="sources"></section>
+<div class="section-head"><h2>나의 검색 기록</h2><p>이 브라우저에만 저장됩니다.</p></div>
+<section class="tools"><div class="panel"><h3>최근 검색어</h3><div class="chips" id="history"><span class="empty">아직 검색 기록이 없습니다.</span></div></div><div class="panel"><h3>즐겨찾는 검색어</h3><div class="chips" id="favorites"><span class="empty">검색 기록의 ☆를 눌러 저장하세요.</span></div></div></section>
+<div class="note"><strong>자료 이용 안내</strong><br>이 사이트는 각 기관의 검색 페이지로 연결하는 탐색 도구입니다. 기관별 공식 API 연동이나 원문 접근 권한을 제공하는 서비스는 아닙니다. 검색 결과의 제목·저자·발행연도·초록·등재 여부와 원문 이용 가능 여부는 해당 기관의 원본 페이지에서 확인하세요. 로그인, 구독 또는 기관 인증이 필요할 수 있습니다.</div>
+<footer><span>RESEARCH.FINDER · 개인 연구 탐색 도구</span><span>출처와 원문은 제공 기관 기준으로 확인하세요.</span></footer>
+</main>
+<script>
+const sources=[
+{name:"DBpia",desc:"국내 학술지 논문 및 학술 콘텐츠",domain:"dbpia.co.kr"},
+{name:"RISS",desc:"학위논문·학술논문·대학도서관 자료",domain:"riss.kr"},
+{name:"KCI",desc:"한국학술지인용색인 등재 학술지 정보",domain:"kci.go.kr"},
+{name:"국회도서관",desc:"국회도서관 소장 자료와 학술 정보",domain:"nanet.go.kr"},
+{name:"ScienceON",desc:"과학기술 논문·특허·보고서 정보",domain:"scienceon.kisti.re.kr"},
+{name:"국가정책연구포털(NKIS)",desc:"정부출연 연구기관 정책 연구보고서",domain:"nkis.re.kr"},
+{name:"학술연구정보서비스",desc:"교육·학술 분야 연구정보 탐색",domain:"riss.kr"},
+{name:"국가법령정보센터",desc:"법령·행정규칙·판례 등 법률 자료",domain:"law.go.kr"}
+];
+const $=id=>document.getElementById(id);
+const read=(key)=>{try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return[]}};
+const write=(key,val)=>localStorage.setItem(key,JSON.stringify(val));
+function searchUrl(domain,q){return "https://www.google.com/search?q="+encodeURIComponent("site:"+domain+" "+q)}
+function renderSources(q=""){
+$("sources").innerHTML=sources.map(s=>'<article class="source"><strong>'+s.name+'</strong><p>'+s.desc+'</p><a target="_blank" rel="noopener" href="'+(q?searchUrl(s.domain,q):"https://www.google.com/search?q="+encodeURIComponent("site:"+s.domain))+'">'+(q?"이 출처에서 검색 ↗":"사이트 검색 ↗")+'</a></article>').join("");
+}
+function renderChips(){const h=read("rf_history"),f=read("rf_favorites");$("history").innerHTML=h.length?h.map(x=>'<button class="chip" data-q="'+esc(x)+'">'+esc(x)+'　☆</button>').join(""):'<span class="empty">아직 검색 기록이 없습니다.</span>';$("favorites").innerHTML=f.length?f.map(x=>'<button class="chip" data-f="'+esc(x)+'">'+esc(x)+'　×</button>').join(""):'<span class="empty">검색 기록의 ☆를 눌러 저장하세요.</span>';}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function run(q){q=q.trim();if(!q)return;let h=read("rf_history").filter(x=>x!==q);write("rf_history",[q,...h].slice(0,8));renderChips();renderSources(q);sources.forEach((s,i)=>setTimeout(()=>window.open(searchUrl(s.domain,q),"_blank","noopener"),i*120));}
+$("searchForm").addEventListener("submit",e=>{e.preventDefault();run($("query").value)});
+$("history").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;const q=b.dataset.q;if(confirm("이 검색어를 즐겨찾기에 저장할까요?")){let f=read("rf_favorites");if(!f.includes(q))write("rf_favorites",[q,...f].slice(0,20));renderChips()}else{$("query").value=q;run(q)}});
+$("favorites").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;const q=b.dataset.f;if(confirm("즐겨찾기에서 삭제할까요?")){write("rf_favorites",read("rf_favorites").filter(x=>x!==q));renderChips()}else{$("query").value=q;run(q)}});
+renderSources();renderChips();
+</script></body></html>
