@@ -24,23 +24,25 @@ select{border:1px solid #dce5df;border-radius:8px;padding:6px 8px;background:whi
 .results{display:grid;gap:12px}.result{background:white;border:1px solid #e1e8e3;border-radius:14px;padding:18px}
 .result h3{font-size:16px;line-height:1.5;margin:0 0 8px;letter-spacing:-.02em}.result h3 a{color:#193b2c;text-decoration:none}.result h3 a:hover{color:#16805d;text-decoration:underline}
 .meta{font-size:12px;color:#718078;line-height:1.8}.source{display:inline-block;font-size:11px;font-weight:750;border-radius:6px;padding:4px 8px;margin:0 0 9px}
-.s-kci{color:#7a3e00;background:#fbeedd}.s-dbpia{color:#1f4f99;background:#e3ecfa}.s-nanet{color:#6b2b7a;background:#f3e4f6}.s-crossref{color:#176b50;background:#e8f2ec}.s-openalex{color:#5b5b12;background:#f1f1d9}
+.s-kci{color:#7a3e00;background:#fbeedd}.s-dbpia{color:#1f4f99;background:#e3ecfa}.s-nanet{color:#6b2b7a;background:#f3e4f6}.s-crossref{color:#176b50;background:#e8f2ec}.s-openalex{color:#5b5b12;background:#f1f1d9}.s-semanticscholar{color:#7a2340;background:#f8e3ea}.s-doaj{color:#0f5b66;background:#dff1f3}.s-arxiv{color:#8a2a12;background:#f8e6df}
+.sitelinks{background:white;border:1px solid #e1e8e3;border-radius:14px;padding:14px 18px;margin-bottom:14px;font-size:13px;color:#50665a;line-height:1.6}.sitelinks:empty{display:none}.sitelinks div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sitelinks a{display:inline-block;border:1px solid #cfdcd3;border-radius:10px;padding:8px 12px;color:#176b50;font-weight:700;text-decoration:none;font-size:13px}.sitelinks a:hover{background:#eef5f0}
 .abstract{font-size:13px;color:#53635a;line-height:1.65;margin:10px 0 0}.abstract summary{cursor:pointer;list-style:none}.abstract summary::-webkit-details-marker{display:none}.abstract .more{color:#176b50;font-size:12px;font-weight:700;white-space:nowrap}details[open].abstract .pv{display:none}details[open].abstract .more::after{content:" 접기"}details[open].abstract .more{font-size:0}details[open].abstract .more::after{font-size:12px}
 .empty{background:white;border:1px dashed #cbd8cf;border-radius:14px;padding:28px;text-align:center;color:#748078;font-size:13px;line-height:1.7}
 .footer{margin-top:38px;border-top:1px solid #e0e7e1;padding-top:16px;color:#849088;font-size:11px;line-height:1.7}
 @media(max-width:560px){.wrap{padding:20px 15px}.search button{padding:0 14px}header{margin-bottom:30px}}
 </style></head><body><main class="wrap"><header><div class="brand">RESEARCH<span>.</span>FINDER</div><div class="tag">학술자료 통합검색</div></header>
 <section class="hero"><div class="eyebrow">TRUSTED KNOWLEDGE, ONE SEARCH</div><h1>믿을 수 있는 자료를<br>한 번에 모아 보세요.</h1>
-<p>주제를 입력하면 KCI·DBpia·국회도서관과 해외 학술 DB를 동시에 조회해<br>제목·저자·발행연도·초록과 출처를 한 목록으로 보여줍니다.</p>
+<p>주제를 입력하면 여러 학술 DB를 동시에 조회해<br>제목·저자·발행연도·초록과 출처를 한 목록으로 보여줍니다.</p>
 <form class="search" id="form"><input id="q" type="search" placeholder="예: 청년 주거 정책의 효과" required aria-label="검색어"><button id="submit">통합 검색</button></form>
 <div class="recent" id="recent" aria-label="최근 검색어"></div>
 <div class="status" id="status">검색하면 출처별 연결 상태가 여기에 표시됩니다.</div></section>
 <section><div class="toolbar"><div><h2>검색 결과</h2><span class="count" id="count">검색어를 입력해 주세요</span></div>
 <div class="controls"><label>정렬 <select id="sort"><option value="relevance">관련도순</option><option value="newest">최신순</option><option value="oldest">오래된순</option><option value="source">출처별</option><option value="title">제목순</option></select></label>
 <label><input type="checkbox" id="absOnly"> 초록 있는 자료만</label></div></div>
+<div class="sitelinks" id="sitelinks"></div>
 <div class="chips" id="chips" role="group" aria-label="출처 필터"></div>
 <div class="results" id="results"><div class="empty">검색하면 자료 목록이 이곳에 표시됩니다.<br>제목을 누르면 해당 자료의 원문 페이지로 이동합니다.</div></div></section>
-<footer class="footer">서지정보는 각 출처(KCI, DBpia, 국회도서관, Crossref, OpenAlex)가 제공한 기록을 그대로 보여줍니다. 출처에 따라 초록·저자·발행연도가 빠져 있거나 원 출판사 기록과 다를 수 있으니, 인용 전에 원문 페이지에서 확인하세요. 국내 기관 검색은 검색 서버와 각 기관 인증키가 있어야 동작합니다.<br>최근 검색어는 이 브라우저에만 저장됩니다.</footer></main>
+<footer class="footer">서지정보는 각 출처(Crossref, OpenAlex, Semantic Scholar, DOAJ, arXiv 등)가 제공한 기록을 그대로 보여줍니다. arXiv 자료는 동료 심사 전 프리프린트일 수 있습니다. 출처에 따라 초록·저자·발행연도가 빠져 있거나 원 출판사 기록과 다를 수 있으니, 인용 전에 원문 페이지에서 확인하세요. DBpia·KCI·국회도서관·RISS는 인증키가 없으면 해당 사이트에서 같은 검색어로 검색하는 링크를 보여줍니다.<br>최근 검색어는 이 브라우저에만 저장됩니다.</footer></main>
 <script type="module">
 import * as RFNormalize from "./normalize.js";
 const $ = id => document.getElementById(id);
@@ -48,8 +50,12 @@ const SOURCES = [
   { id: "kci", name: "KCI", full: "KCI 한국학술지인용색인", needsServer: true },
   { id: "dbpia", name: "DBpia", full: "DBpia", needsServer: true },
   { id: "nanet", name: "국회도서관", full: "국회도서관", needsServer: true },
+  { id: "riss", name: "RISS", full: "RISS 학술연구정보서비스", needsServer: true },
   { id: "crossref", name: "Crossref", full: "Crossref" },
   { id: "openalex", name: "OpenAlex", full: "OpenAlex" },
+  { id: "semanticscholar", name: "Semantic Scholar", full: "Semantic Scholar" },
+  { id: "doaj", name: "DOAJ", full: "DOAJ 오픈액세스 학술지" },
+  { id: "arxiv", name: "arXiv", full: "arXiv 프리프린트" },
 ];
 const ORDER = Object.fromEntries(SOURCES.map((s, i) => [s.id, i]));
 const NAME = Object.fromEntries(SOURCES.map(s => [s.id, s.name]));
@@ -82,7 +88,8 @@ async function viaBrowser(q) {
   }));
   const seen = new Set();
   const results = done.flatMap(d => d.items).filter(x => !x.doi || (!seen.has(x.doi.toLowerCase()) && seen.add(x.doi.toLowerCase())));
-  const offline = SOURCES.filter(s => s.needsServer).map(s => ({ id: s.id, state: "no_server", count: 0, message: "검색 서버 실행 시 사용" }));
+  // API 서버가 없을 때도 국내 사이트는 검색 링크로 안내합니다.
+  const offline = SOURCES.filter(s => s.needsServer).map(s => ({ id: s.id, state: "link", count: 0, searchUrl: RFNormalize.siteSearchUrl(s.id, q) }));
   return { query: q, results, sources: [...offline, ...done.map(d => d.status)] };
 }
 
@@ -98,7 +105,7 @@ function sorted(items) {
 }
 
 function renderStatus() {
-  const label = { ok: s => `<span class="st-ok">✓ ${s.count}건</span>`, not_configured: () => '<span class="st-off">인증키 필요</span>', no_server: () => '<span class="st-off">검색 서버 필요</span>', error: s => `<span class="st-err" title="${esc(s.message)}">오류: ${esc(s.message)}</span>` };
+  const label = { ok: s => `<span class="st-ok">✓ ${s.count}건</span>`, not_configured: () => '<span class="st-off">인증키 필요</span>', link: () => '<span class="st-off">사이트에서 검색 ↓</span>', error: s => `<span class="st-err" title="${esc(s.message)}">오류: ${esc(s.message)}</span>` };
   $("status").innerHTML = "출처별 조회 결과<ul>" + state.statuses.map(s => `<li>${esc(NAME[s.id] || s.id)} ${(label[s.state] || label.error)(s)}</li>`).join("") + "</ul>";
 }
 
@@ -106,7 +113,16 @@ function renderChips() {
   const counts = {};
   for (const x of state.items) counts[x.source] = (counts[x.source] || 0) + 1;
   const chip = (id, name, n) => `<button type="button" class="chip" data-f="${id}" aria-pressed="${state.filter === id}" ${n ? "" : "disabled"}>${esc(name)}<b>${n}</b></button>`;
-  $("chips").innerHTML = chip("all", "전체", state.items.length) + SOURCES.map(s => chip(s.id, s.name, counts[s.id] || 0)).join("");
+  // 결과를 주는 출처만 칩으로 보여줍니다(링크로만 안내하는 출처는 위 링크 상자에 있음).
+  const linkOnly = new Set(state.statuses.filter(s => s.state === "link").map(s => s.id));
+  $("chips").innerHTML = chip("all", "전체", state.items.length) + SOURCES.filter(s => !linkOnly.has(s.id)).map(s => chip(s.id, s.name, counts[s.id] || 0)).join("");
+}
+
+function renderSiteLinks() {
+  const links = state.statuses.filter(s => s.state === "link" && safeUrl(s.searchUrl));
+  const full = Object.fromEntries(SOURCES.map(s => [s.id, s.full]));
+  $("sitelinks").innerHTML = !links.length ? "" : "아래 사이트는 같은 검색어로 바로 검색해 볼 수 있습니다. 누르면 새 탭에서 열립니다."
+    + "<div>" + links.map(s => `<a href="${esc(s.searchUrl)}" target="_blank" rel="noopener noreferrer">${esc(full[s.id] || s.id)}에서 검색 →</a>`).join("") + "</div>";
 }
 
 function authorText(list) {
@@ -144,7 +160,7 @@ async function search(q) {
     let data;
     try { data = await viaServer(q); } catch { data = await viaBrowser(q); }
     state.items = data.results || []; state.statuses = data.sources || []; state.filter = "all";
-    renderStatus(); render(); saveRecent(q); renderRecent();
+    renderStatus(); renderSiteLinks(); render(); saveRecent(q); renderRecent();
   } catch (e) {
     $("count").textContent = "검색 실패";
     $("results").innerHTML = `<div class="empty">${esc(e.message || "검색 중 오류가 발생했습니다.")}<br>잠시 후 다시 시도해 주세요.</div>`;

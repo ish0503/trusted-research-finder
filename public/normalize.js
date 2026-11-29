@@ -80,3 +80,16 @@ export function parseOpenAlex(json) {
   });
 }
 
+
+// 인증키가 없거나 공개 API가 없는 국내 출처는 결과 대신 "그 사이트에서 직접 검색" 링크를 보여줍니다.
+// 사이트 검색 주소가 바뀌면 여기만 고치면 됩니다.
+export const SITE_SEARCH = {
+  kci: (q) => "https://www.kci.go.kr/kciportal/po/search/poTotalSearList.kci?poSearchBean.queryText=" + encodeURIComponent(q),
+  dbpia: (q) => "https://www.dbpia.co.kr/search/topSearch?searchOption=all&query=" + encodeURIComponent(q),
+  nanet: (q) => "https://dl.nanet.go.kr/search/searchInnerList.do?searchType=INNER_SEARCH&queryText=" + encodeURIComponent(q),
+  riss: (q) => "https://www.riss.kr/search/Search.do?isDetailSearch=N&searchGubun=true&viewYn=OP&query=" + encodeURIComponent(q),
+};
+
+export function siteSearchUrl(id, q) {
+  return SITE_SEARCH[id] ? SITE_SEARCH[id](q) : "";
+}

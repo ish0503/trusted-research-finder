@@ -1,4 +1,9 @@
-# Cloudflare Pages 프로젝트 설정. 인증키는 여기에 적지 말고 대시보드의 Secrets 또는 .dev.vars 에 넣으세요.
+# Cloudflare Workers 설정 (Workers & Pages → Create → Worker → Git 연결 시 `npx wrangler deploy` 로 배포됨).
+# 인증키는 여기에 적지 말고 대시보드 Settings → Variables and Secrets 또는 .dev.vars 에 넣으세요.
 name = "trusted-research-finder"
-pages_build_output_dir = "public"
+main = "worker.js"
 compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"

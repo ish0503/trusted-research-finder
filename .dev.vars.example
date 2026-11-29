@@ -3,3 +3,5 @@
 KCI_API_KEY=
 DBPIA_API_KEY=
 NANET_API_KEY=
+# 선택: Semantic Scholar 무료 키 (없어도 동작, 있으면 한도가 넉넉해짐)
+SEMANTIC_SCHOLAR_API_KEY=
