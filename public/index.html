@@ -28,6 +28,10 @@ select{border:1px solid #dce5df;border-radius:8px;padding:6px 8px;background:whi
 .source .via{font-weight:500;opacity:.8}
 .trust{font-size:12px;font-weight:700;margin:-2px 0 6px;line-height:1.6}.trust span{font-weight:400;color:#718078;margin-left:4px}.trust::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:currentColor}
 .t-high{color:#176b50}.t-mid{color:#8a6d1f}.t-low{color:#a23b2a}
+.sitelinks summary{cursor:pointer;font-weight:700;color:#344b40;list-style:none;display:flex;align-items:center;gap:6px}.sitelinks summary::-webkit-details-marker{display:none}
+.sitelinks summary::before{content:"▸";color:#176b50;transition:transform .15s}.sitelinks details[open] summary::before{transform:rotate(90deg)}.sitelinks summary b{color:#176b50}
+.sitelinks p{margin:6px 0 0}
+.s-nlk{color:#4a3c8c;background:#ebe7fa}.s-ntis{color:#2d5d1f;background:#e5f2df}.s-kosis{color:#0b4f8a;background:#dfeefb}.s-law{color:#5c3b0b;background:#f5ead9}.s-news{color:#3b3b3b;background:#ececec}.s-nkis{color:#2d5d1f;background:#e5f2df}.s-koreascience,.s-scienceon,.s-accesson{color:#0f5b66;background:#dff1f3}
 .sitelinks .lg{font-size:12px;font-weight:700;color:#344b40;min-width:100%;}
 .sitelinks{background:white;border:1px solid #e1e8e3;border-radius:14px;padding:14px 18px;margin-bottom:14px;font-size:13px;color:#50665a;line-height:1.6}.sitelinks:empty{display:none}.sitelinks div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sitelinks a{display:inline-block;border:1px solid #cfdcd3;border-radius:10px;padding:8px 12px;color:#176b50;font-weight:700;text-decoration:none;font-size:13px}.sitelinks a:hover{background:#eef5f0}
 .abstract{font-size:13px;color:#53635a;line-height:1.65;margin:10px 0 0}.abstract summary{cursor:pointer;list-style:none}.abstract summary::-webkit-details-marker{display:none}.abstract .more{color:#176b50;font-size:12px;font-weight:700;white-space:nowrap}details[open].abstract .pv{display:none}details[open].abstract .more::after{content:" 접기"}details[open].abstract .more{font-size:0}details[open].abstract .more::after{font-size:12px}
@@ -46,7 +50,7 @@ select{border:1px solid #dce5df;border-radius:8px;padding:6px 8px;background:whi
 <div class="sitelinks" id="sitelinks"></div>
 <div class="chips" id="chips" role="group" aria-label="출처 필터"></div>
 <div class="results" id="results"><div class="empty">검색하면 자료 목록이 이곳에 표시됩니다.<br>제목을 누르면 해당 자료의 원문 페이지로 이동합니다.</div></div></section>
-<footer class="footer">서지정보는 각 출처(Crossref, OpenAlex, Semantic Scholar, DOAJ, arXiv 등)가 제공한 기록을 그대로 보여줍니다. arXiv 자료는 동료 심사 전 프리프린트일 수 있습니다. 출처에 따라 초록·저자·발행연도가 빠져 있거나 원 출판사 기록과 다를 수 있으니, 인용 전에 원문 페이지에서 확인하세요. DBpia·KCI·국회도서관·RISS는 인증키가 없으면 해당 사이트에서 같은 검색어로 검색하는 링크를 보여줍니다.<br>신뢰도는 출처 종류(심사 학술지·공공기관 DB·프리프린트), DOI 등록, 피인용 수를 바탕으로 한 참고 지표이며 논문의 품질을 보증하지 않습니다.<br>최근 검색어는 이 브라우저에만 저장됩니다.</footer></main>
+<footer class="footer">서지정보는 각 출처(Crossref, OpenAlex, Semantic Scholar, DOAJ, arXiv 등)가 제공한 기록을 그대로 보여줍니다. arXiv 자료는 동료 심사 전 프리프린트일 수 있습니다. 출처에 따라 초록·저자·발행연도가 빠져 있거나 원 출판사 기록과 다를 수 있으니, 인용 전에 원문 페이지에서 확인하세요. 국내 기관(DBpia·KCI·국회도서관·국립중앙도서관·NTIS·KOSIS·법령정보센터)은 인증키가 있으면 결과 목록에, 없으면 "바로 검색" 버튼으로 보여줍니다.<br>뉴스 기사는 주요 언론사와 정부 보도자료(정책브리핑)만 보여주며, 동료 심사를 거치지 않으므로 논문과 따로 낮게 평가합니다. 신뢰도는 출처 종류(심사 학술지·공공기관 DB·프리프린트·기사), DOI 등록, 피인용 수를 바탕으로 한 참고 지표이며 논문의 품질을 보증하지 않습니다.<br>최근 검색어는 이 브라우저에만 저장됩니다.</footer></main>
 <script type="module">
 import * as RFNormalize from "./normalize.js";
 const $ = id => document.getElementById(id);
@@ -54,7 +58,20 @@ const SOURCES = [
   { id: "kci", name: "KCI", full: "KCI 한국학술지인용색인", needsServer: true },
   { id: "dbpia", name: "DBpia", full: "DBpia", needsServer: true },
   { id: "nanet", name: "국회도서관", full: "국회도서관", needsServer: true },
+  { id: "nlk", name: "국립중앙도서관", full: "국립중앙도서관", needsServer: true },
   { id: "riss", name: "RISS", full: "RISS 학술연구정보서비스", needsServer: true },
+  { id: "ntis", name: "NTIS", full: "NTIS 국가R&D", needsServer: true },
+  { id: "kosis", name: "KOSIS", full: "KOSIS 국가통계", needsServer: true },
+  { id: "law", name: "법령", full: "국가법령정보센터", needsServer: true },
+  { id: "koreascience", name: "KoreaScience", full: "KoreaScience (KISTI)", needsServer: true },
+  // 아래는 검색 API는 없지만, Crossref 등으로 찾은 논문의 원문이 이 사이트면 출처로 표시합니다.
+  { id: "scienceon", name: "ScienceON", full: "ScienceON (KISTI)", siteOnly: true },
+  { id: "accesson", name: "AccessON", full: "AccessON (KISTI)", siteOnly: true },
+  { id: "nkis", name: "NKIS", full: "NKIS 국책연구기관 보고서", siteOnly: true },
+  // 뉴스: 네이버(키 있을 때)와 Google 뉴스에서 주요 언론사 기사만 모아 "뉴스 기사" 하나로 보여줍니다.
+  { id: "news", name: "뉴스 기사", full: "뉴스 기사", siteOnly: true },
+  { id: "naver", name: "네이버 뉴스", full: "네이버 뉴스", needsServer: true, siteOnly: true },
+  { id: "googlenews", name: "Google 뉴스", full: "Google 뉴스", siteOnly: true },
   { id: "crossref", name: "Crossref", full: "Crossref" },
   { id: "openalex", name: "OpenAlex", full: "OpenAlex" },
   { id: "semanticscholar", name: "Semantic Scholar", full: "Semantic Scholar" },
@@ -141,20 +158,24 @@ function renderChips() {
   const chip = (id, name, n) => `<button type="button" class="chip" data-f="${id}" aria-pressed="${state.filter === id}" ${n ? "" : "disabled"}>${esc(name)}<b>${n}</b></button>`;
   // 결과를 주는 출처만 칩으로 보여줍니다(링크로만 안내하는 출처는 위 링크 상자에 있음).
   const linkOnly = new Set(state.statuses.filter(s => s.state === "link").map(s => s.id));
-  $("chips").innerHTML = chip("all", "전체", state.items.length) + SOURCES.filter(s => counts[s.id] || !linkOnly.has(s.id)).map(s => chip(s.id, s.name, counts[s.id] || 0)).join("");
+  $("chips").innerHTML = chip("all", "전체", state.items.length) + SOURCES.filter(s => counts[s.id] || (!linkOnly.has(s.id) && !s.siteOnly)).map(s => chip(s.id, s.name, counts[s.id] || 0)).join("");
 }
 
 // 결과 목록에 직접 넣을 수 없는 국내·정부 사이트를 분류별 "바로 검색" 버튼으로 보여줍니다.
-const LINK_GROUP = { kci: "학술 논문", dbpia: "학술 논문", riss: "학술 논문", nanet: "도서관" };
+const LINK_GROUP = { koreascience: "학술 논문", kci: "학술 논문", dbpia: "학술 논문", riss: "학술 논문", nanet: "도서관", nlk: "도서관", ntis: "정부 연구·통계·법령", kosis: "정부 연구·통계·법령", law: "정부 연구·통계·법령", naver: "뉴스·기사" };
 function renderSiteLinks() {
   const full = Object.fromEntries(SOURCES.map(s => [s.id, s.full]));
   const links = [
     ...state.statuses.filter(s => s.state === "link").map(s => ({ name: full[s.id] || s.id, group: LINK_GROUP[s.id] || "학술 논문", url: s.searchUrl })),
     ...RFNormalize.EXTRA_SITES.map(s => ({ name: s.name, group: s.group, url: RFNormalize.siteSearchUrl(s.id, state.query) })),
   ].filter(l => safeUrl(l.url));
-  const groups = ["학술 논문", "도서관", "정부 연구·통계·법령"];
-  $("sitelinks").innerHTML = !links.length ? "" : "아래 사이트는 같은 검색어로 바로 검색해 볼 수 있습니다. 누르면 새 탭에서 열립니다."
-    + groups.map(g => { const ls = links.filter(l => l.group === g); return ls.length ? `<div><span class="lg">${esc(g)}</span>` + ls.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.name)} →</a>`).join("") + "</div>" : ""; }).join("");
+  const groups = ["학술 논문", "도서관", "정부 연구·통계·법령", "뉴스·기사"];
+  // 접고 펼 수 있는 상자. 마지막으로 고른 상태(펼침/접힘)를 이 브라우저에 기억합니다.
+  let open = true;
+  try { open = localStorage.getItem("rf_sitelinks_open") !== "0"; } catch {}
+  $("sitelinks").innerHTML = !links.length ? "" : `<details id="sitelinksBox"${open ? " open" : ""}><summary>다른 사이트에서 바로 검색 <b>${links.length}곳</b></summary><p>같은 검색어로 그 사이트의 검색 결과를 새 탭에서 엽니다.</p>`
+    + groups.map(g => { const ls = links.filter(l => l.group === g); return ls.length ? `<div><span class="lg">${esc(g)}</span>` + ls.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.name)} →</a>`).join("") + "</div>" : ""; }).join("") + "</details>";
+  $("sitelinksBox")?.addEventListener("toggle", e => { try { localStorage.setItem("rf_sitelinks_open", e.target.open ? "1" : "0"); } catch {} });
 }
 
 function authorText(list) {
@@ -168,10 +189,10 @@ function card(x) {
   const title = url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a>` : esc(x.title);
   const abs = x.abstract || "";
   const absHtml = !abs ? "" : abs.length <= 300 ? `<p class="abstract">${esc(abs)}</p>`
-    : `<details class="abstract"><summary><span class="pv">${esc(abs.slice(0, 300))}… </span><span class="more">초록 전체 보기</span></summary>${esc(abs)}</details>`;
+    : `<details class="abstract"><summary><span class="pv">${esc(abs.slice(0, 300))}… </span><span class="more">${siteOf(x) === "news" ? "요약 전체 보기" : "초록 전체 보기"}</span></summary>${esc(abs)}</details>`;
   return `<article class="result"><span class="source s-${esc(siteOf(x))}">출처: ${esc(NAME[siteOf(x)] || siteOf(x))}${siteOf(x) !== x.source ? ` <span class="via">· ${esc(NAME[x.source] || x.source)}에서 찾음</span>` : ""}</span><h3>${title}</h3>
 <div class="trust t-${r.grade}" title="신뢰도 ${r.score}점 / 100">신뢰도 ${r.label} <span>${r.reasons.map(esc).join(" · ")}</span></div>
-<div class="meta">저자: ${esc(authorText(x.authors))}<br>발행연도: ${esc(x.year ?? "미상")}${x.venue ? " · " + esc(x.venue) : ""}${x.doi ? "<br>DOI: " + esc(x.doi) : ""}</div>${absHtml}</article>`;
+<div class="meta">${siteOf(x) === "news" ? `언론사: ${esc(x.venue)}` : `저자: ${esc(authorText(x.authors))}<br>발행연도: ${esc(x.year ?? "미상")}${x.venue ? " · " + esc(x.venue) : ""}${x.doi ? "<br>DOI: " + esc(x.doi) : ""}`}</div>${absHtml}</article>`;
 }
 
 function render() {

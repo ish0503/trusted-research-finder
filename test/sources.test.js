@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert";
 import fs from "node:fs";
 import path from "node:path";
-import { kci, dbpia, nanet, crossref, openalex, semanticscholar, doaj, arxiv } from "../lib/sources.js";
+import { kci, dbpia, nanet, crossref, openalex, semanticscholar, doaj, arxiv, nlk, law, kosis, ntis, googlenews, naver, koreascience } from "../lib/sources.js";
 import { searchAll } from "../lib/search.js";
 import * as open from "../public/normalize.js";
 const __dirname = path.dirname(new URL(import.meta.url).pathname);
@@ -60,7 +60,7 @@ test("searchAll: 키 없는 출처는 not_configured, 실패한 출처는 error,
   };
   const r = await searchAll("청년", { env: { KCI_API_KEY: "k", DBPIA_API_KEY: "d" }, fetchImpl: fakeFetch });
   const st = Object.fromEntries(r.sources.map((s) => [s.id, s.state]));
-  assert.deepEqual(st, { kci: "ok", dbpia: "error", nanet: "link", riss: "link", crossref: "ok", openalex: "error", semanticscholar: "error", doaj: "error", arxiv: "error" });
+  assert.deepEqual(st, { kci: "ok", dbpia: "error", nanet: "link", nlk: "link", riss: "link", koreascience: "link", ntis: "link", kosis: "link", law: "link", crossref: "ok", openalex: "error", semanticscholar: "error", doaj: "error", arxiv: "error", naver: "link", googlenews: "error" });
   const nanetStatus = r.sources.find((s) => s.id === "nanet");
   assert.match(nanetStatus.searchUrl, /^https:\/\/dl\.nanet\.go\.kr\/.*%EC%B2%AD%EB%85%84/);
   assert.match(r.sources.find((s) => s.id === "riss").searchUrl, /^https:\/\/www\.riss\.kr\//);
@@ -138,4 +138,56 @@ test("신뢰도: 출처 종류·DOI·피인용으로 등급과 근거를 만든�
   const journal = open.reliability(open.item({ source: "crossref", title: "t", venue: "J", doi: "10.1/b", authors: ["a"] }));
   assert.equal(journal.grade, "mid");
   assert.ok(open.EXTRA_SITES.every((s) => open.siteSearchUrl(s.id, "청년").startsWith("https://")));
+});
+
+test("국립중앙도서관·법령·KOSIS·NTIS 응답을 정규화한다", () => {
+  const [n] = nlk.parse({ total: 1, result: [{ titleInfo: "<span>청년</span> 주거론", authorInfo: "홍길동 지음", pubInfo: "서울: 한빛", pubYearInfo: "2019", typeName: "도서", detailLink: "/NL/contents/search.do?viewKey=CNTS-1" }] });
+  assert.deepEqual([n.title, n.year, n.venue, n.url], ["청년 주거론", 2019, "서울: 한빛 · 도서", "https://www.nl.go.kr/NL/contents/search.do?viewKey=CNTS-1"]);
+  assert.match(nlk.buildUrl("청년", "K"), /key=K.*apiType=json.*kwd=%EC%B2%AD%EB%85%84/);
+
+  const [l] = law.parse({ LawSearch: { law: { "법령명한글": "청년기본법", "법령ID": "013937", "소관부처명": "국무조정실", "공포일자": "20200204", "시행일자": "20200805", "법령구분명": "법률" } } });
+  assert.deepEqual([l.title, l.year, l.authors[0], l.site], ["청년기본법", 2020, "국무조정실", "law"]);
+  assert.equal(l.url, "https://www.law.go.kr/법령/" + encodeURIComponent("청년기본법"));
+  assert.equal(open.reliability(l).grade, "high");
+
+  const [k] = kosis.parse([{ ORG_ID: "101", ORG_NM: "통계청", TBL_ID: "DT_1", TBL_NM: "청년층 주거 현황", STAT_NM: "주거실태조사", STRT_PRD_DE: "2010", END_PRD_DE: "2022" }]);
+  assert.deepEqual([k.title, k.year, k.url], ["청년층 주거 현황", 2022, "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1"]);
+  assert.deepEqual(kosis.parse({ err: "30", errMsg: "인증키 오류" }), []);
+
+  const [t] = ntis.parse(fx("ntis.xml"));
+  assert.deepEqual([t.title, t.year, t.authors, t.abstract], ["청년 주거 안정 기술 개발", 2023, ["김연구", "한국건설기술연구원"], "과제 요약입니다."]);
+  assert.match(t.venue, /국토교통부/);
+  assert.equal(open.platformOf("https://www.koreascience.kr/article/JAKO1.page"), "koreascience");
+});
+
+test("뉴스: 주요 언론사·정부 보도자료만 남기고 기사로 분류한다", () => {
+  const g = googlenews.parse(fx("googlenews.xml"));
+  assert.deepEqual(g.map((x) => [x.title, x.site, x.venue]), [
+    ["청년 월세 지원 확대", "news", "연합뉴스 · 2025-11-03"],
+    ["청년 주거 대책 발표", "news", "정책브리핑(정부 보도자료) · 2025-11-04"],
+  ]);
+  const press = open.reliability(g[0]);
+  assert.deepEqual([press.grade, press.reasons], ["mid", ["주요 언론사 기사", "동료 심사 없음"]]);
+  assert.equal(open.reliability(g[1]).grade, "high");
+
+  const n = naver.parse({ items: [
+    { title: "<b>청년</b> 주거", originallink: "https://www.hani.co.kr/arti/1.html", description: "요약 &quot;내용&quot;", pubDate: "Mon, 03 Nov 2025 10:00:00 +0900" },
+    { title: "기타", originallink: "https://unknown.example/1", description: "", pubDate: "" },
+  ] });
+  assert.deepEqual(n.map((x) => [x.title, x.venue, x.abstract]), [["청년 주거", "한겨레 · 2025-11-03", '요약 "내용"']]);
+  assert.deepEqual(naver.headers({ NAVER_CLIENT_ID: "i", NAVER_CLIENT_SECRET: "s" }), { "X-Naver-Client-Id": "i", "X-Naver-Client-Secret": "s" });
+  assert.equal(open.pressOf("https://news.kbs.co.kr/x"), "KBS");
+  assert.equal(open.pressOf("https://notkbs.co.kr.evil.com/x"), "");
+});
+
+test("KoreaScience 검색 HTML에서 논문을 읽고, 못 읽으면 검색 버튼으로 돌아간다", async () => {
+  const items = koreascience.parse(fx("koreascience.html"));
+  assert.deepEqual(items.map((x) => [x.title, x.year, x.doi, x.url]), [
+    ["청년층 주거 정책의 효과 분석", 2021, "10.5392/JKCA.2021.21.03.100", "https://koreascience.kr/article/JAKO202111268730685.page"],
+    ["Housing for young adults", 2016, "", "https://koreascience.kr/article/JAKO201608965833080.page"],
+  ]);
+  assert.equal(items[0].site, "koreascience");
+  const r = await searchAll("q", { env: {}, only: ["koreascience"], fetchImpl: async () => new Response("<html>바뀐 화면</html>") });
+  assert.equal(r.sources[0].state, "link");
+  assert.match(r.sources[0].searchUrl, /^https:\/\/koreascience\.kr\/search\.page\?keywords=q$/);
 });

@@ -20,16 +20,32 @@
 | DOAJ | 검증된 오픈액세스 학술지의 논문 |
 | arXiv | 물리·수학·컴퓨터과학 등 프리프린트 (동료 심사 전 원고일 수 있음) |
 
-**인증키가 있으면 결과가 목록에 나오고, 없으면 "그 사이트에서 검색" 링크로 안내하는 출처**
+**인증키가 있으면 결과가 목록에 나오고, 없으면 "그 사이트에서 검색" 버튼으로 안내하는 출처**
 
-| 출처 | 인증키 (Cloudflare Secret) | 발급처 |
-| --- | --- | --- |
-| KCI 한국학술지인용색인 | `KCI_API_KEY` | KCI 포털 → 오픈API 신청 |
-| DBpia | `DBPIA_API_KEY` | api.dbpia.co.kr 에서 신청 |
-| 국회도서관 | `NANET_API_KEY` | data.go.kr "국회도서관_자료검색 서비스" 활용신청 (보통 바로 승인) |
-| RISS | 공개 API 없음 | 항상 검색 링크로 안내 |
+| 출처 | 결과 종류 | 인증키 (Cloudflare Secret) | 발급처 |
+| --- | --- | --- | --- |
+| KCI 한국학술지인용색인 | 논문 | `KCI_API_KEY` | KCI 포털 → 오픈API 신청 |
+| DBpia | 논문 | `DBPIA_API_KEY` | api.dbpia.co.kr 에서 신청 |
+| 국회도서관 | 도서·학위논문 등 | `NANET_API_KEY` | data.go.kr "국회도서관_자료검색 서비스" 활용신청 (보통 바로 승인) |
+| 국립중앙도서관 | 도서·학위논문 등 | `NLK_API_KEY` | nl.go.kr → 오픈API → 인증키 신청 |
+| NTIS 국가R&D | 연구과제 | `NTIS_API_KEY` | ntis.go.kr → Open API 신청 |
+| KOSIS 국가통계포털 | 통계표 | `KOSIS_API_KEY` | kosis.kr/openapi 회원가입 후 인증키 신청 |
+| 국가법령정보센터 | 법령 | `LAW_OC` | open.law.go.kr 에서 OPEN API 신청 (값은 신청한 이메일의 @ 앞부분) |
+| 네이버 뉴스 | 기사 | `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | developers.naver.com → 애플리케이션 등록 → 검색 API (즉시 발급) |
 
-**항상 "바로 검색" 버튼으로 안내하는 정부·공공 사이트**: KoreaScience·ScienceON(KISTI), 국립중앙도서관, NTIS 국가R&D, PRISM 정책연구, KOSIS 국가통계, 국가법령정보센터.
+**키 없이 목록에 나오는 국내 출처**
+
+| 출처 | 방식 |
+| --- | --- |
+| KoreaScience (KISTI) | 검색 결과 페이지를 읽음(robots.txt 허용). 읽지 못하면 검색 버튼으로 안내 |
+| 뉴스 기사 (Google 뉴스 RSS) | 주요 언론사·정책브리핑 기사만 남김 |
+
+RISS는 공개 API가 없고, ScienceON은 기기 등록·토큰 절차가 필요하며, NKIS·PRISM은 검색이 보안 토큰이 필요한 방식이라 "바로 검색" 버튼으로 안내합니다. 이 버튼 상자는 접고 펼 수 있고, 고른 상태를 브라우저가 기억합니다.
+
+### 뉴스 기사
+주요 언론사(연합뉴스, KBS·MBC·SBS·YTN, 주요 일간지·경제지 등)와 정책브리핑(정부 보도자료)만 보여줍니다. 목록은 `public/normalize.js` 의 `TRUSTED_PRESS` 에서 고칠 수 있습니다. 기사는 동료 심사를 거치지 않으므로 신뢰도는 논문과 따로 매깁니다(언론사 기사 40, 정부 보도자료 60).
+
+**항상 "바로 검색" 버튼으로 안내하는 사이트**: ScienceON(KISTI), NKIS 국책연구기관 보고서, PRISM 정책연구.
 
 Crossref·OpenAlex로 찾은 논문이라도 원문 페이지가 DBpia·KCI·국회도서관·RISS 등이면 그 사이트를 출처로 표시하고("Crossref에서 찾음"을 함께 표기), 출처 필터에도 그 사이트로 들어갑니다. 같은 논문은 DOI 또는 제목·발행연도로 한 번만 보여줍니다.
 
@@ -40,7 +56,10 @@ Crossref·OpenAlex로 찾은 논문이라도 원문 페이지가 DBpia·KCI·국
 | --- | --- |
 | KCI 등재(후보) 학술지 | 40 |
 | DOAJ 검증 오픈액세스 학술지 | 35 |
-| 국내 학술 DB(DBpia·KoreaScience·ScienceON 등)·국회도서관 | 30 |
+| 국가법령정보센터 / KOSIS 공식 통계 | 65 / 60 |
+| 국책연구기관 보고서(NKIS) | 40 |
+| NTIS 국가R&D 과제 | 35 |
+| 국내 학술 DB(DBpia·KoreaScience·ScienceON 등)·국회도서관·국립중앙도서관 | 30 |
 | 그 밖의 학술지·학회 발표 자료 | 25 |
 | arXiv 프리프린트 (학술지 게재 정보가 있으면 20) | 5 |
 | DOI 등록 | +15 |
