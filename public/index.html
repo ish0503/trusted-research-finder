@@ -25,6 +25,10 @@ select{border:1px solid #dce5df;border-radius:8px;padding:6px 8px;background:whi
 .result h3{font-size:16px;line-height:1.5;margin:0 0 8px;letter-spacing:-.02em}.result h3 a{color:#193b2c;text-decoration:none}.result h3 a:hover{color:#16805d;text-decoration:underline}
 .meta{font-size:12px;color:#718078;line-height:1.8}.source{display:inline-block;font-size:11px;font-weight:750;border-radius:6px;padding:4px 8px;margin:0 0 9px}
 .s-kci{color:#7a3e00;background:#fbeedd}.s-dbpia{color:#1f4f99;background:#e3ecfa}.s-nanet{color:#6b2b7a;background:#f3e4f6}.s-crossref{color:#176b50;background:#e8f2ec}.s-openalex{color:#5b5b12;background:#f1f1d9}.s-semanticscholar{color:#7a2340;background:#f8e3ea}.s-doaj{color:#0f5b66;background:#dff1f3}.s-arxiv{color:#8a2a12;background:#f8e6df}
+.source .via{font-weight:500;opacity:.8}
+.trust{font-size:12px;font-weight:700;margin:-2px 0 6px;line-height:1.6}.trust span{font-weight:400;color:#718078;margin-left:4px}.trust::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:currentColor}
+.t-high{color:#176b50}.t-mid{color:#8a6d1f}.t-low{color:#a23b2a}
+.sitelinks .lg{font-size:12px;font-weight:700;color:#344b40;min-width:100%;}
 .sitelinks{background:white;border:1px solid #e1e8e3;border-radius:14px;padding:14px 18px;margin-bottom:14px;font-size:13px;color:#50665a;line-height:1.6}.sitelinks:empty{display:none}.sitelinks div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sitelinks a{display:inline-block;border:1px solid #cfdcd3;border-radius:10px;padding:8px 12px;color:#176b50;font-weight:700;text-decoration:none;font-size:13px}.sitelinks a:hover{background:#eef5f0}
 .abstract{font-size:13px;color:#53635a;line-height:1.65;margin:10px 0 0}.abstract summary{cursor:pointer;list-style:none}.abstract summary::-webkit-details-marker{display:none}.abstract .more{color:#176b50;font-size:12px;font-weight:700;white-space:nowrap}details[open].abstract .pv{display:none}details[open].abstract .more::after{content:" 접기"}details[open].abstract .more{font-size:0}details[open].abstract .more::after{font-size:12px}
 .empty{background:white;border:1px dashed #cbd8cf;border-radius:14px;padding:28px;text-align:center;color:#748078;font-size:13px;line-height:1.7}
@@ -37,12 +41,12 @@ select{border:1px solid #dce5df;border-radius:8px;padding:6px 8px;background:whi
 <div class="recent" id="recent" aria-label="최근 검색어"></div>
 <div class="status" id="status">검색하면 출처별 연결 상태가 여기에 표시됩니다.</div></section>
 <section><div class="toolbar"><div><h2>검색 결과</h2><span class="count" id="count">검색어를 입력해 주세요</span></div>
-<div class="controls"><label>정렬 <select id="sort"><option value="relevance">관련도순</option><option value="newest">최신순</option><option value="oldest">오래된순</option><option value="source">출처별</option><option value="title">제목순</option></select></label>
+<div class="controls"><label>정렬 <select id="sort"><option value="relevance">관련도순</option><option value="trust">신뢰도순</option><option value="newest">최신순</option><option value="oldest">오래된순</option><option value="source">출처별</option><option value="title">제목순</option></select></label>
 <label><input type="checkbox" id="absOnly"> 초록 있는 자료만</label></div></div>
 <div class="sitelinks" id="sitelinks"></div>
 <div class="chips" id="chips" role="group" aria-label="출처 필터"></div>
 <div class="results" id="results"><div class="empty">검색하면 자료 목록이 이곳에 표시됩니다.<br>제목을 누르면 해당 자료의 원문 페이지로 이동합니다.</div></div></section>
-<footer class="footer">서지정보는 각 출처(Crossref, OpenAlex, Semantic Scholar, DOAJ, arXiv 등)가 제공한 기록을 그대로 보여줍니다. arXiv 자료는 동료 심사 전 프리프린트일 수 있습니다. 출처에 따라 초록·저자·발행연도가 빠져 있거나 원 출판사 기록과 다를 수 있으니, 인용 전에 원문 페이지에서 확인하세요. DBpia·KCI·국회도서관·RISS는 인증키가 없으면 해당 사이트에서 같은 검색어로 검색하는 링크를 보여줍니다.<br>최근 검색어는 이 브라우저에만 저장됩니다.</footer></main>
+<footer class="footer">서지정보는 각 출처(Crossref, OpenAlex, Semantic Scholar, DOAJ, arXiv 등)가 제공한 기록을 그대로 보여줍니다. arXiv 자료는 동료 심사 전 프리프린트일 수 있습니다. 출처에 따라 초록·저자·발행연도가 빠져 있거나 원 출판사 기록과 다를 수 있으니, 인용 전에 원문 페이지에서 확인하세요. DBpia·KCI·국회도서관·RISS는 인증키가 없으면 해당 사이트에서 같은 검색어로 검색하는 링크를 보여줍니다.<br>신뢰도는 출처 종류(심사 학술지·공공기관 DB·프리프린트), DOI 등록, 피인용 수를 바탕으로 한 참고 지표이며 논문의 품질을 보증하지 않습니다.<br>최근 검색어는 이 브라우저에만 저장됩니다.</footer></main>
 <script type="module">
 import * as RFNormalize from "./normalize.js";
 const $ = id => document.getElementById(id);
@@ -63,6 +67,8 @@ const API_BASE = (new URLSearchParams(location.search).get("api") || document.qu
 const state = { items: [], statuses: [], filter: "all", sort: "relevance", absOnly: false };
 
 function esc(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+// 결과가 실제로 있는 사이트(예: Crossref로 찾았지만 원문이 DBpia면 DBpia).
+function siteOf(x) { return NAME[x.site] ? x.site : x.source; }
 function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : ""; }
 
 // 검색 서버(/api/search)가 있으면 그걸 쓰고, 없으면(예: GitHub Pages) 인증키 없는 공개 DB만 브라우저에서 직접 조회합니다.
@@ -72,22 +78,41 @@ async function viaServer(q) {
   if (!res.ok || !(res.headers.get("content-type") || "").includes("json")) throw new Error("no server");
   return res.json();
 }
-async function viaBrowser(q) {
-  const N = RFNormalize;
-  const jobs = [
-    { id: "crossref", url: N.crossrefUrl(q, 20), parse: N.parseCrossref },
-    { id: "openalex", url: N.openalexUrl(q, 20), parse: N.parseOpenAlex },
-  ];
-  const done = await Promise.all(jobs.map(async j => {
-    try {
-      const r = await fetch(j.url, { headers: { Accept: "application/json" } });
-      if (!r.ok) throw new Error("응답 오류 (HTTP " + r.status + ")");
-      const items = j.parse(await r.json()).filter(x => x.title);
-      return { status: { id: j.id, state: "ok", count: items.length }, items };
-    } catch (e) { return { status: { id: j.id, state: "error", count: 0, message: e.message }, items: [] }; }
-  }));
+// 출처 하나를 사용자의 브라우저에서 직접 조회합니다.
+async function browserFetch(id, q) {
+  const src = RFNormalize.BROWSER_SOURCES[id];
+  try {
+    const r = await fetch(src.url(q), { headers: { Accept: "application/json" } });
+    if (!r.ok) { const e = new Error(r.status === 429 ? "요청이 많아 잠시 제한됨" : "응답 오류 (HTTP " + r.status + ")"); e.code = r.status; throw e; }
+    const items = src.parse(await r.json()).filter(x => x.title);
+    return { status: { id, state: "ok", count: items.length, viaBrowser: true }, items };
+  } catch (e) { return { status: { id, state: "error", count: 0, code: e.code || 0, message: e.message || "연결 실패" }, items: [] }; }
+}
+
+// 같은 논문(DOI가 같거나, 제목·연도가 같음)은 하나만 남깁니다.
+function mergeUnique(base, extra) {
   const seen = new Set();
-  const results = done.flatMap(d => d.items).filter(x => !x.doi || (!seen.has(x.doi.toLowerCase()) && seen.add(x.doi.toLowerCase())));
+  const keys = x => [x.doi && "doi:" + x.doi.toLowerCase(), x.title.length >= 8 && "t:" + x.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "") + "|" + (x.year ?? "")].filter(Boolean);
+  return [...base, ...extra].filter(x => { const k = keys(x); if (k.some(v => seen.has(v))) return false; k.forEach(v => seen.add(v)); return true; });
+}
+
+// 서버(Cloudflare)는 여러 사용자가 같은 IP를 쓰기 때문에 OpenAlex·Semantic Scholar 등이 요청 한도(429)로 막을 수 있습니다.
+// 그런 출처는 사용자의 브라우저에서 다시 조회해 결과를 채웁니다.
+async function retryFailedInBrowser(data, q) {
+  const failed = (data.sources || []).filter(s => s.state === "error" && RFNormalize.BROWSER_SOURCES[s.id]);
+  if (!failed.length) return data;
+  const retried = await Promise.all(failed.map(s => browserFetch(s.id, q)));
+  const byId = Object.fromEntries(retried.map(r => [r.status.id, r.status]));
+  return {
+    ...data,
+    results: mergeUnique(data.results || [], retried.flatMap(r => r.items)),
+    sources: data.sources.map(s => byId[s.id] && byId[s.id].state === "ok" ? byId[s.id] : s),
+  };
+}
+
+async function viaBrowser(q) {
+  const done = await Promise.all(["crossref", "openalex", "semanticscholar"].map(id => browserFetch(id, q)));
+  const results = mergeUnique([], done.flatMap(d => d.items));
   // API 서버가 없을 때도 국내 사이트는 검색 링크로 안내합니다.
   const offline = SOURCES.filter(s => s.needsServer).map(s => ({ id: s.id, state: "link", count: 0, searchUrl: RFNormalize.siteSearchUrl(s.id, q) }));
   return { query: q, results, sources: [...offline, ...done.map(d => d.status)] };
@@ -98,31 +123,38 @@ function sorted(items) {
   const yr = (x, d) => x.year ?? d;
   if (state.sort === "newest") return a.sort((x, y) => yr(y, -1) - yr(x, -1) || x.rank - y.rank);
   if (state.sort === "oldest") return a.sort((x, y) => yr(x, 1e4) - yr(y, 1e4) || x.rank - y.rank);
-  if (state.sort === "source") return a.sort((x, y) => ORDER[x.source] - ORDER[y.source] || x.rank - y.rank);
+  if (state.sort === "source") return a.sort((x, y) => ORDER[siteOf(x)] - ORDER[siteOf(y)] || x.rank - y.rank);
+  if (state.sort === "trust") return a.sort((x, y) => RFNormalize.reliability(y).score - RFNormalize.reliability(x).score || x.rank - y.rank);
   if (state.sort === "title") return a.sort((x, y) => x.title.localeCompare(y.title, "ko"));
   // 관련도순: 각 출처가 매긴 순위를 유지하면서 출처를 번갈아 섞어 한 곳에 치우치지 않게 합니다.
   return a.sort((x, y) => x.rank - y.rank || ORDER[x.source] - ORDER[y.source]);
 }
 
 function renderStatus() {
-  const label = { ok: s => `<span class="st-ok">✓ ${s.count}건</span>`, not_configured: () => '<span class="st-off">인증키 필요</span>', link: () => '<span class="st-off">사이트에서 검색 ↓</span>', error: s => `<span class="st-err" title="${esc(s.message)}">오류: ${esc(s.message)}</span>` };
+  const label = { ok: s => `<span class="st-ok">✓ ${s.count}건</span>`, link: () => '<span class="st-off">사이트에서 검색 ↓</span>', error: s => s.code === 429 ? '<span class="st-err" title="잠시 후 다시 검색하면 대부분 해결됩니다">요청이 많아 잠시 제한됨</span>' : `<span class="st-err" title="${esc(s.message)}">오류: ${esc(s.message)}</span>` };
   $("status").innerHTML = "출처별 조회 결과<ul>" + state.statuses.map(s => `<li>${esc(NAME[s.id] || s.id)} ${(label[s.state] || label.error)(s)}</li>`).join("") + "</ul>";
 }
 
 function renderChips() {
   const counts = {};
-  for (const x of state.items) counts[x.source] = (counts[x.source] || 0) + 1;
+  for (const x of state.items) counts[siteOf(x)] = (counts[siteOf(x)] || 0) + 1;
   const chip = (id, name, n) => `<button type="button" class="chip" data-f="${id}" aria-pressed="${state.filter === id}" ${n ? "" : "disabled"}>${esc(name)}<b>${n}</b></button>`;
   // 결과를 주는 출처만 칩으로 보여줍니다(링크로만 안내하는 출처는 위 링크 상자에 있음).
   const linkOnly = new Set(state.statuses.filter(s => s.state === "link").map(s => s.id));
-  $("chips").innerHTML = chip("all", "전체", state.items.length) + SOURCES.filter(s => !linkOnly.has(s.id)).map(s => chip(s.id, s.name, counts[s.id] || 0)).join("");
+  $("chips").innerHTML = chip("all", "전체", state.items.length) + SOURCES.filter(s => counts[s.id] || !linkOnly.has(s.id)).map(s => chip(s.id, s.name, counts[s.id] || 0)).join("");
 }
 
+// 결과 목록에 직접 넣을 수 없는 국내·정부 사이트를 분류별 "바로 검색" 버튼으로 보여줍니다.
+const LINK_GROUP = { kci: "학술 논문", dbpia: "학술 논문", riss: "학술 논문", nanet: "도서관" };
 function renderSiteLinks() {
-  const links = state.statuses.filter(s => s.state === "link" && safeUrl(s.searchUrl));
   const full = Object.fromEntries(SOURCES.map(s => [s.id, s.full]));
+  const links = [
+    ...state.statuses.filter(s => s.state === "link").map(s => ({ name: full[s.id] || s.id, group: LINK_GROUP[s.id] || "학술 논문", url: s.searchUrl })),
+    ...RFNormalize.EXTRA_SITES.map(s => ({ name: s.name, group: s.group, url: RFNormalize.siteSearchUrl(s.id, state.query) })),
+  ].filter(l => safeUrl(l.url));
+  const groups = ["학술 논문", "도서관", "정부 연구·통계·법령"];
   $("sitelinks").innerHTML = !links.length ? "" : "아래 사이트는 같은 검색어로 바로 검색해 볼 수 있습니다. 누르면 새 탭에서 열립니다."
-    + "<div>" + links.map(s => `<a href="${esc(s.searchUrl)}" target="_blank" rel="noopener noreferrer">${esc(full[s.id] || s.id)}에서 검색 →</a>`).join("") + "</div>";
+    + groups.map(g => { const ls = links.filter(l => l.group === g); return ls.length ? `<div><span class="lg">${esc(g)}</span>` + ls.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.name)} →</a>`).join("") + "</div>" : ""; }).join("");
 }
 
 function authorText(list) {
@@ -131,18 +163,20 @@ function authorText(list) {
 }
 
 function card(x) {
+  const r = RFNormalize.reliability(x);
   const url = safeUrl(x.url);
   const title = url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a>` : esc(x.title);
   const abs = x.abstract || "";
   const absHtml = !abs ? "" : abs.length <= 300 ? `<p class="abstract">${esc(abs)}</p>`
     : `<details class="abstract"><summary><span class="pv">${esc(abs.slice(0, 300))}… </span><span class="more">초록 전체 보기</span></summary>${esc(abs)}</details>`;
-  return `<article class="result"><span class="source s-${esc(x.source)}">출처: ${esc(NAME[x.source] || x.source)}</span><h3>${title}</h3>
+  return `<article class="result"><span class="source s-${esc(siteOf(x))}">출처: ${esc(NAME[siteOf(x)] || siteOf(x))}${siteOf(x) !== x.source ? ` <span class="via">· ${esc(NAME[x.source] || x.source)}에서 찾음</span>` : ""}</span><h3>${title}</h3>
+<div class="trust t-${r.grade}" title="신뢰도 ${r.score}점 / 100">신뢰도 ${r.label} <span>${r.reasons.map(esc).join(" · ")}</span></div>
 <div class="meta">저자: ${esc(authorText(x.authors))}<br>발행연도: ${esc(x.year ?? "미상")}${x.venue ? " · " + esc(x.venue) : ""}${x.doi ? "<br>DOI: " + esc(x.doi) : ""}</div>${absHtml}</article>`;
 }
 
 function render() {
   renderChips();
-  let list = state.items.filter(x => (state.filter === "all" || x.source === state.filter) && (!state.absOnly || x.abstract));
+  let list = state.items.filter(x => (state.filter === "all" || siteOf(x) === state.filter) && (!state.absOnly || x.abstract));
   list = sorted(list);
   $("count").textContent = `${list.length}건 표시` + (list.length !== state.items.length ? ` (전체 ${state.items.length}건)` : "");
   $("results").innerHTML = list.length ? list.map(card).join("") : '<div class="empty">조건에 맞는 자료가 없습니다. 필터를 바꾸거나 다른 검색어로 시도해 주세요.</div>';
@@ -158,8 +192,8 @@ async function search(q) {
   $("results").innerHTML = '<div class="empty">KCI·DBpia·국회도서관·해외 학술 DB를 동시에 조회하고 있습니다…</div>';
   try {
     let data;
-    try { data = await viaServer(q); } catch { data = await viaBrowser(q); }
-    state.items = data.results || []; state.statuses = data.sources || []; state.filter = "all";
+    try { data = await retryFailedInBrowser(await viaServer(q), q); } catch { data = await viaBrowser(q); }
+    state.items = data.results || []; state.query = q; state.statuses = data.sources || []; state.filter = "all";
     renderStatus(); renderSiteLinks(); render(); saveRecent(q); renderRecent();
   } catch (e) {
     $("count").textContent = "검색 실패";

@@ -31,8 +31,8 @@ export async function onRequestGet({ request, env, waitUntil }) {
 
   const data = await searchAll(q, { env });
   const res = json(data, 200, env, { "Cache-Control": `public, max-age=${CACHE_SECONDS}` });
-  // 모든 출처가 실패한 결과는 캐시하지 않습니다.
-  if (cache && data.sources.some((s) => s.state === "ok")) waitUntil(cache.put(cacheKey, res.clone()));
+  // 실패한 출처가 하나라도 있으면(예: 429 요청 한도) 캐시하지 않아, 다음 검색 때 다시 시도되게 합니다.
+  if (cache && !data.sources.some((s) => s.state === "error")) waitUntil(cache.put(cacheKey, res.clone()));
   return res;
 }
 
